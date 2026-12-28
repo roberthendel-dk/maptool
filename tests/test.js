@@ -19,7 +19,7 @@ const traek=async(p,a,b)=>{let q=await p.evaluate(v=>{let r=paper.getBoundingCli
 console.log('\nStart');let t0=Date.now(),p=await ny();await klar(p);t('indlæses på under 2 s',Date.now()-t0<2000,Date.now()-t0+' ms');
 let s0=await S(p);t('starter uden fremhævning, markør og tekster',!s0.road&&!s0.m&&!s0.title&&!s0.legend&&!s0.tag&&!s0.note);
 let kode=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace(/(id="(?:kortdata|minidata|adresser)"[^>]*>)[^<]*/g,'$1');
-t('version står nederst',/^Udviklet af RH - version \d+\.\d+$/.test(await p.textContent('#version')),await p.textContent('#version'));t('standardkredit',s0.kredit==='Grafik: Robert Hendel');
+t('navnet er Kort-værksted',await p.title()==='Kort-værksted'&&/Kort-værksted/.test(await p.textContent('header strong')));t('version står nederst',/^Udviklet af RH - version \d+\.\d+$/.test(await p.textContent('#version')),await p.textContent('#version'));t('standardkredit',s0.kredit==='Grafik: Robert Hendel');
 t('alt fiktivt er fjernet',!/fiktiv|fjordby|demo|brogade lukker|landscape|minor=/i.test(kode));t('ingen eksterne adresser i koden',!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(kode));
 await p.screenshot({path:f('start.png')});const tænd=async()=>{if(MINI){await p.check('[data-m=on]');await p.waitForTimeout(520)}};let ren0=s0;await tænd();s0=await S(p);
 
@@ -89,7 +89,7 @@ console.log('\n6 Projektfil');
 let p2=await ny();await klar(p2);await p2.setInputFiles('#file',f('eksport.json'));await p2.waitForFunction(()=>s.title);t('projektfil bevarer alt',JSON.stringify(await S(p2))===JSON.stringify(foer));
 t('genåbnet projekt tegner præcis samme kort',await p2.evaluate(()=>draw())===svg);
 let gl={title:'Brogade',legend:'',tag:'',icon:'Bil',color:'#f58b1b',names:true,note:'',road:'0',points:[],m:[702,567],b:[67,-117],labels:[[1,2]]};
-for(let[n,x,m]of[['gammelt',JSON.stringify(gl),/opdigtede kort/],['ukendt','{"a":1}',/ikke et Kortværk-projekt/],['ødelagt','{',/kan ikke læses/]]){fs.writeFileSync(f('x.json'),x);await p2.setInputFiles('#file',f('x.json'));await p2.waitForTimeout(80);t(n+' projekt afvises med besked',m.test(await p2.textContent('#msg'))&&(await S(p2)).title===foer.title)}
+for(let[n,x,m]of[['gammelt',JSON.stringify(gl),/opdigtede kort/],['ukendt','{"a":1}',/ikke et Kort-værksted-projekt/],['ødelagt','{',/kan ikke læses/]]){fs.writeFileSync(f('x.json'),x);await p2.setInputFiles('#file',f('x.json'));await p2.waitForTimeout(80);t(n+' projekt afvises med besked',m.test(await p2.textContent('#msg'))&&(await S(p2)).title===foer.title)}
 fs.writeFileSync(f('x.json'),JSON.stringify({format:'kortvaerk-projekt',version:1,data:{...foer,color:'"><script>alert(1)</script>',icon:'constructor'}}));await p2.setInputFiles('#file',f('x.json'));await p2.waitForTimeout(80);let sx=await S(p2);t('skadelige værdier i projektfil renses',sx.color==='#f58b1b'&&sx.icon==='Punkt');
 
 console.log('\n9-10 Skærmstørrelser');
