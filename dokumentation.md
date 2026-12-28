@@ -25,6 +25,9 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 ## Vej og flere markører på samme tid
 Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Symbolerne er tegnet til Kort-værksted. Tekstboksen kan være sort eller have markørens farve, og skriften kan være hvid eller sort.
 
+## Pulserende markør
+Sæt flueben ved "Pulserende markør" for at få en ring til at brede sig ud fra den valgte markør. Animationen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser markøren uden ring. Den står stille hos læsere, der har slået animationer fra, og i CMS'er, der fjerner `<style>`.
+
 ## Togstrækninger
 Klik på "Vælg togstrækning", og vælg fra- og til-station. Er der flere rimelige ruter, foreslår appen op til tre, og du kan vise en eller flere. Med "Via" bestemmer du selv ruten. Du kan vælge op til fire via-stationer, og appen sætter dem selv i den korteste rækkefølge. Der kan være op til seks togstrækninger på kortet. Strækningen følger skinnerne i kortdata og kan vises sammen med en vej og markører. Længden er målt langs sporet. Metro, letbane, S-tog og veteranbaner er ikke med, og strækninger kan kun vises inden for kortets område. Kortet viser skinner, ikke hvilke tog der kører.
 
