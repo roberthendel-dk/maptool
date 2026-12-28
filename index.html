@@ -12,7 +12,8 @@
 <label>Overskrift<input data-s="title" maxlength="64" placeholder="Fx: Vejen lukker i weekenden"></label>
 <label>Forklaring<input data-s="legend" maxlength="95" placeholder="Fx: Den markerede strækning er spærret"></label>
 <label><span id="mtekst">Tekst ved markør</span><input data-s="tag" maxlength="50" placeholder="Fx: Her skete ulykken"></label>
-<label><span id="msymbol">Symbol</span><select data-s="icon"><option>Bil</option><option>Punkt</option><option>Advarsel</option><option>Ingen</option></select></label>
+<label><span id="msymbol">Symbol</span><select data-s="icon"><optgroup label="Enkle"><option>Punkt</option><option value="Tegn">Tal eller bogstav</option><option>Advarsel</option><option>Ingen</option></optgroup><optgroup label="112 og politi"><option>Brand</option><option>Politi</option><option>Ambulance</option><option>Ulykke</option></optgroup><optgroup label="Trafik"><option>Bil</option><option>Cykel</option><option>Bus</option><option>Tog</option><option>Vejarbejde</option><option>Spærret vej</option></optgroup><optgroup label="By og lokalstof"><option>Bygning</option><option>Arrangement</option><option>Natur</option><option>Vand</option></optgroup></select></label>
+<label id="tegnfelt" hidden><span id="mtegn">Tal eller bogstav i markøren</span><input data-s="tegn" maxlength="2" autocomplete="off" placeholder="Fx 1 eller A"></label>
 <label>Farve<select data-s="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
 <label><input data-s="names" type="checkbox"> Vis vejnavne</label>
 <label><input data-s="borders" type="checkbox"> Vis kommunegrænser</label>
@@ -165,16 +166,16 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.0',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.1',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
-const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:KREDIT,n:'',andre:[],nr:0});
+const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
 /* Flere markører: s.m, s.tag, s.icon, s.b og s.n hører til den valgte markør. De øvrige ligger i s.andre, og s.nr er den valgtes plads i rækken */
-const MF=['m','tag','icon','b','n'],B0=[40,-70],uddrag=o=>Object.fromEntries(MF.map(k=>[k,o[k]]));
+const MF=['m','tag','icon','b','n','tegn'],B0=[40,-70],uddrag=o=>Object.fromEntries(MF.map(k=>[k,k==='tegn'?o[k]??'':o[k]]));
 const alleM=()=>{let l=s.andre.map(uddrag);l.splice(s.nr,0,uddrag(s));return l},synlige=()=>alleM().map((k,i)=>({...k,i})).filter(k=>k.m&&k.icon!=='Ingen');
-function sætM(l,i){if(!l.length)l=[{m:null,tag:'',icon:'Punkt',b:[...B0],n:''}];i=clamp(i,0,l.length-1);Object.assign(s,uddrag(l[i]));s.nr=i;s.andre=l.filter((_,j)=>j!==i)}
+function sætM(l,i){if(!l.length)l=[{m:null,tag:'',icon:'Punkt',b:[...B0],n:'',tegn:''}];i=clamp(i,0,l.length-1);Object.assign(s,uddrag(l[i]));s.nr=i;s.andre=l.filter((_,j)=>j!==i).map(uddrag)}
 function vælgM(i){let l=alleM(),v=l[i];if(!v||i===s.nr)return;l=l.filter(k=>k.m||k===v);sætM(l,l.indexOf(v))}
-function nyM(){let l=alleM().filter(k=>k.m);l.push({m:null,tag:'',icon:s.icon==='Ingen'?'Punkt':s.icon,b:[...B0],n:''});sætM(l,l.length-1)}
+function nyM(){let l=alleM().filter(k=>k.m);l.push({m:null,tag:'',icon:s.icon==='Ingen'?'Punkt':s.icon,b:[...B0],n:'',tegn:s.icon==='Tegn'?næsteTegn():''});sætM(l,l.length-1)}
 function fjernM(i){let l=alleM();l.splice(i,1);sætM(l,i<s.nr?s.nr-1:s.nr)}
 let D,drag,topY,bx,by,bw,umax,umin=.2,area,labs=[];
 const paper=$('paper'),ctx=document.createElement('canvas').getContext('2d');
@@ -286,7 +287,24 @@ for(let k of l)if(k.tag&&!k.q){let w=boks(k.a,k.y0,k).w,v=[B0,[40,70],[-w-40,-70
 function maalebaand(){let m=1;for(let k of[1,2,5])for(let e=0;e<6;e++){let v=k*10**e;if(v/V.u<=250&&v>m)m=v}let l=m/V.u;
 return '<g'+(baandHøjre()?' transform="translate('+rund(W-68-l)+' 0)"':'')+'><rect x="16" y="'+(H-70)+'" width="'+ +(l+36).toFixed(1)+'" height="54" rx="6" fill="#fcf9f4"/><path stroke="#231f20" stroke-width="3" fill="none" d="M34 '+(H-38)+'V'+(H-28)+'H'+ +(34+l).toFixed(1)+'V'+(H-38)+'"/>'+txt(34,H-43,m<1000?m+' m':m/1000+' km',22,600,'#231f20','',l+20)+'</g>'}
 
-const IKON={Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0C-8-4.4-4.4-8 0-8S8-4.4 8 0 4.4 8 0 8-8 4.4-8 0Z',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1'};
+/* Egne symboler, tegnet i et felt på ca. 32 x 32 enheder */
+const IKON={Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0C-8-4.4-4.4-8 0-8S8-4.4 8 0 4.4 8 0 8-8 4.4-8 0Z',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1',
+Brand:'M0 16C-9 16-13 10-13 4-13-3-7-6-5-16 1-13 4-9 4-4 6-5 7-7 7-9 11-5 13 0 13 4 13 10 9 16 0 16ZM0 16C-4 16-5 13-5 11-5 7-1 6 0 2 3 5 5 7 5 11 5 13 4 16 0 16Z',
+Politi:'M0-16L13-11V-1C13 8 7 13 0 16-7 13-13 8-13-1V-11ZM0-5L1.5-1H5L2.2 1.4 3.2 5 0 3-3.2 5-2.2 1.4-5-1H-1.5Z',
+Ambulance:'M-5-14H5V-5H14V5H5V14H-5V5H-14V-5H-5Z',
+Ulykke:'M-17 10V4L-14-2H-7L-4 4V10ZM17 10V4L14-2H7L4 4V10ZM0-3V-13M-5-7L-9-13M5-7L9-13',
+Cykel:'M-16 6C-16 2.7-13.3 0-10 0S-4 2.7-4 6-6.7 12-10 12-16 9.3-16 6ZM4 6C4 2.7 6.7 0 10 0S16 2.7 16 6 13.3 12 10 12 4 9.3 4 6ZM-10 6L-5-5H6L10 6M-5-5L0 6 6-5M-8-10H-3M-5-5L-6-10M6-5L4-11H9',
+Bus:'M-16-11H16V8H-16ZM-16-1H16M-5-11V-1M6-11V-1M-9 9V12M9 9V12',
+Tog:'M-10-14H10V7H-10ZM-10-3H10M-5 2H-4M4 2H5M-6 8L-10 15M6 8L10 15M-8 12H8',
+Vejarbejde:'M-3-15H3L10 12H-10ZM-15 12H15M-5.5-4H5.5M-7.8 4H7.8',
+'Spærret vej':'M-15 0C-15-8.3-8.3-15 0-15S15-8.3 15 0 8.3 15 0 15-15 8.3-15 0ZM-7 0H7M-7-2H7M-7 2H7',
+Bygning:'M-11 15V-15H11V15ZM-5-8H-4M4-8H5M-5-1H-4M4-1H5M-3 15V7H3V15',
+Arrangement:'M-14-11H14V14H-14ZM-14-3H14M-7-15V-9M7-15V-9M-7 5H-6M0 5H1M7 5H8',
+Natur:'M0 16V7M0-16L-10-3H-6L-13 7H13L6-3H10Z',
+Vand:'M-15-8C-10-13-5-13 0-8S10-3 15-8M-15 1C-10-4-5-4 0 1S10 6 15 1M-15 10C-10 5-5 5 0 10S10 15 15 10'};
+const erIkon=k=>k==='Ingen'||k==='Tegn'||Object.hasOwn(IKON,k);
+/* Næste ledige tal, eller næste bogstav, hvis der bruges bogstaver */
+function næsteTegn(){let b=alleM().filter(k=>k.icon==='Tegn'&&k.tegn).map(k=>k.tegn.toUpperCase()),sidst=b.at(-1)||'';if(/^[A-Z]$/.test(sidst))for(let c=65;c<91;c++)if(!b.includes(String.fromCharCode(c)))return String.fromCharCode(c);for(let n=1;n<100;n++)if(!b.includes(n+''))return n+'';return''}
 function over(edit){
 let c=s.color,out='<g fill="none" stroke-linecap="round" stroke-linejoin="round">',r=ramme([0,0,W,H]),d='',w=clamp(bred(3,V.u)+3,9,24);
 if(s.road?.t==='egen')d=s.points.length?'M'+s.points.map(p=>ll2k(p).map(v=>+v.toFixed(1)).join(' ')).join('L'):'';
@@ -298,7 +316,7 @@ if(edit&&s.road?.t==='egen')for(let p of s.points){let[x,y]=ll2k(p);out+='<circl
 let n=navneplan();if(edit)labs=n.labs;out+=(edit?n.ud.replaceAll(' data-k="l',' cursor="move" data-k="l'):n.ud.replace(/ data-k="l\d+"/g,''))+maalebaand();
 let ml=markører(),fl=ml.length>1;
 for(let{a,y0:b,q,i,tag}of ml)if(tag){let e=[a,b,rund(q.x+q.w/2),q.y];if(i===s.nr){bx=q.x;by=q.y;bw=q.w}out+='<g fill="#231f20"><path stroke="'+c+'" stroke-width="4" d="M'+e[0]+' '+e[1]+'L'+e[2]+' '+e[3]+'"/><g'+(edit?' cursor="move" data-k="b'+i+'"':'')+'><rect x="'+rund(q.x)+'" y="'+rund(q.y-28)+'" width="'+rund(q.w)+'" height="56" rx="10"/>'+txt(rund(q.x+22),rund(q.y+10),tag,28,700,'white','',q.w-44)+'</g></g>'}
-for(let{a,y0:b,i,icon}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/><path stroke="'+(c==='#f58b1b'?'#231f20':'white')+'" stroke-width="3.5" stroke-linecap="round" fill="none" d="'+IKON[icon]+'"/></g>';
+for(let{a,y0:b,i,icon,tegn}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/>'+(icon==='Tegn'?txt(0,10.5,tegn,30,700,c==='#f58b1b'?'#231f20':'white','text-anchor="middle" stroke="none"',38):'<path stroke="'+(c==='#f58b1b'?'#231f20':'white')+'" stroke-width="'+(['Bil','Punkt','Advarsel'].includes(icon)?3.5:3)+'" stroke-linecap="round" fill="none" d="'+IKON[icon]+'"/>')+'</g>';
 return out}
 
 /* Bygger hele grafikken. Bruges både til forhåndsvisning (edit) og alle eksporter */
@@ -309,7 +327,7 @@ let b=topY+H,bund='';if(s.note){bund+=txt(35,b+44,s.note,28,500,'#363330');b+=42
 bund+='<style>@media(max-width:800px){.kv-kilde{font-size:22px}.kv-kredit{font-size:26px}}@media(max-width:480px){.kv-kilde{font-size:28px}.kv-kredit{font-size:34px}}</style>'+txt(35,b+34,KILDE,13,400,'#5f5852','class="kv-kilde"')+(s.kredit.trim()?txt(1374,b+34,s.kredit.trim(),18,400,'#5f5852','text-anchor="end" class="kv-kredit"',600):'');
 let m=edit?M:0,c=edit?[-W*m,-H*m,W*(1+m),H*(1+m)]:[0,0,W,H];
 return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+50}}
-const alt=()=>['Kort',s.title,s.legend,...synlige().map(k=>k.tag),s.note,KILDE].filter(Boolean).join('. ');
+const alt=()=>['Kort',s.title,s.legend,...synlige().map(k=>(k.icon==='Tegn'&&k.tag?k.tegn+': ':'')+k.tag),s.note,KILDE].filter(Boolean).join('. ');
 function saml(p,edit){let g=(n,t)=>edit?'<g data-l="'+n+'">'+t+'</g>':t,w=1+2*M,pc=v=>(100*v).toFixed(4)+'%';
 return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1408 '+p.h+'" style="display:block;width:100%;height:auto" font-family="sans-serif" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="#fcf9f4"/>'+g('top',p.top)+(edit?'':'<svg x="34" y="'+topY+'" width="1340" height="1070" viewBox="0 0 1340 1070" overflow="hidden">'+p.geo+p.over+p.mini+'</svg>')+g('bund',p.bund)+'</svg>'
 /* I forhåndsvisningen ligger kortet i sit eget lag, så browseren kan flytte det uden at tegne om */
@@ -334,9 +352,9 @@ let ramt=0;const senere=f=>{if(!ramt)ramt=requestAnimationFrame(()=>{ramt=0;f()}
 function kommuneVed(x,y){for(let f of D.flader)if(f.k===4&&rammer(D.R.box,f.r,[x,y,x,y])){let ind=false,xy=D.R.xy;for(let r=f.r;r<f.r+f.n;r++)for(let a=D.R.fra[r],e=D.R.fra[r+1],j=a,k=e-1;j<e;k=j++){let yi=xy[2*j+1],yj=xy[2*k+1];if(yi>y!==yj>y&&x<(xy[2*k]-xy[2*j])*(y-yi)/(yj-yi)+xy[2*j])ind=!ind}if(ind)return f.w}return 0}
 let mode='';
 function liste(){let l=alleM(),vis=l.some(k=>k.m);$('mliste').hidden=!vis;$('mknap').hidden=!vis&&!s.road;$('nym').hidden=!vis;$('nym').disabled=!s.m||l.length>=20;
-let navn=k=>k.tag||k.n||(k.m?k.m[1].toFixed(5)+', '+k.m[0].toFixed(5):'Klik på kortet for at placere den'),t=JSON.stringify([l.map(navn),s.nr]),ul=$('mliste').querySelector('ul');if(ul.dataset.t!==t){ul.dataset.t=t;
-ul.replaceChildren(...l.map((k,i)=>{let li=document.createElement('li'),a=document.createElement('button'),b=document.createElement('button');a.textContent=i+1+'. '+navn(k);a.title='Vælg markøren for at ændre tekst og symbol';a.setAttribute('aria-pressed',i===s.nr);a.onclick=()=>{vælgM(i);commit();sync()};b.textContent='Fjern';b.setAttribute('aria-label','Fjern markør '+(i+1));b.onclick=()=>{fjernM(i);commit();sync()};li.append(a,b);return li}))}
-let nr=l.length>1?' '+(s.nr+1):'';$('mtekst').textContent='Tekst ved markør'+nr;$('msymbol').textContent=nr?'Symbol for markør'+nr:'Symbol'}
+let navn=k=>k.tag||k.n||(k.m?k.m[1].toFixed(5)+', '+k.m[0].toFixed(5):'Klik på kortet for at placere den'),t=JSON.stringify([l.map(k=>[navn(k),k.icon,k.tegn]),s.nr]),ul=$('mliste').querySelector('ul');if(ul.dataset.t!==t){ul.dataset.t=t;
+ul.replaceChildren(...l.map((k,i)=>{let li=document.createElement('li'),a=document.createElement('button'),b=document.createElement('button');a.textContent=(k.icon==='Tegn'&&k.tegn?k.tegn+' · ':i+1+'. ')+navn(k);a.title='Vælg markøren for at ændre tekst og symbol';a.setAttribute('aria-pressed',i===s.nr);a.onclick=()=>{vælgM(i);commit();sync()};b.textContent='Fjern';b.setAttribute('aria-label','Fjern markør '+(i+1));b.onclick=()=>{fjernM(i);commit();sync()};li.append(a,b);return li}))}
+let nr=l.length>1?' '+(s.nr+1):'';$('mtekst').textContent='Tekst ved markør'+nr;$('tegnfelt').hidden=s.icon!=='Tegn';$('msymbol').textContent=nr?'Symbol for markør'+nr:'Symbol'}
 $('nym').onclick=()=>{nyM();mode='';commit();sync()};$('visalt').onclick=()=>{visAlt();commit();sync()};
 function oplys(){liste();
 let k=kommuneVed(V.x,V.y);$('sted').textContent=V.u>45?'Hele området':k?D.meta.kommuner[k]+' Kommune':'Uden for de fem kommuner';
@@ -362,7 +380,7 @@ function sync(){document.querySelectorAll('[data-s]').forEach(e=>e[e.type==='che
 $('undo').onclick=()=>hop(-1);$('redo').onclick=()=>hop(1);
 addEventListener('keydown',e=>{if(!D||$('modal').open||!(e.ctrlKey||e.metaKey)||e.altKey||e.target===$('find'))return;let k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();hop(k==='y'||e.shiftKey?1:-1)}});
 
-document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k||!D)return;s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;show();commitSnart()});
+document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k||!D)return;s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='icon'&&s.icon==='Tegn'&&!s.tegn){s.tegn=næsteTegn();sync()}show();commitSnart()});
 document.querySelector('aside').addEventListener('change',e=>{if(e.target.dataset.s&&D){felt();commit()}});
 function vælgVej(r){let f=autotekst(s.road);if(!s.legend||s.legend===f)s.legend=autotekst(r);s.road=r}
 function skift(m){mode=mode===m?'':m;if(mode==='egen'&&s.road?.t!=='egen'){s.points=[];vælgVej({t:'egen'});}
@@ -582,11 +600,11 @@ let p=x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&x[0]>9&&x[0]<
 if(d.v!==2)return Array.isArray(d.labels)&&typeof d.road==='string'?'Projektet er fra den gamle udgave med det opdigtede kort og kan ikke overføres til det rigtige kort. Start et nyt kort i stedet.':'Filen er ikke et Kortværk-projekt, eller den er fra en nyere udgave.';
 Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:t('note',80),kredit:typeof d.kredit==='string'?d.kredit.slice(0,40):'Kortværk', /* projekter fra før feltet fandtes */
 names:d.names!==false,borders:d.borders!==false});
-if(d.icon==='Ingen'||Object.hasOwn(IKON,d.icon))r.icon=d.icon;if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
+if(erIkon(d.icon))r.icon=d.icon;r.tegn=t('tegn',2);if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&&/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&&typeof o.n==='string'&&p(o.at))r.road={t:'vej',n:o.n,at:o.at};
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;
 let bk=b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)?b:[...B0];r.b=bk(d.b);r.n=t('n',90);
-if(Array.isArray(d.andre)){r.andre=d.andre.filter(k=>k&&p(k.m)).slice(0,19).map(k=>({m:k.m,tag:String(k.tag??'').slice(0,50),icon:k.icon==='Ingen'||Object.hasOwn(IKON,k.icon)?k.icon:'Punkt',b:bk(k.b),n:String(k.n??'').slice(0,90)}));if(Number.isInteger(d.nr))r.nr=clamp(d.nr,0,r.andre.length)}
+if(Array.isArray(d.andre)){r.andre=d.andre.filter(k=>k&&p(k.m)).slice(0,19).map(k=>({m:k.m,tag:String(k.tag??'').slice(0,50),icon:erIkon(k.icon)?k.icon:'Punkt',b:bk(k.b),n:String(k.n??'').slice(0,90),tegn:String(k.tegn??'').slice(0,2)}));if(Number.isInteger(d.nr))r.nr=clamp(d.nr,0,r.andre.length)}
 if(Array.isArray(d.labels))r.labels=d.labels.filter(l=>l&&typeof l.n==='string'&&p(l.at)&&p(l.p)).map(l=>({n:l.n,at:l.at,a:Number.isFinite(l.a)?l.a:0,p:l.p}));
 let q=d.mini;if(q&&typeof q==='object'){let v=r.mini,tal=(k,a,b)=>{if(Number.isFinite(q[k]))v[k]=clamp(q[k],a,b)};for(let k of['on','navne','kom','mobil'])v[k]=q[k]===true;v.ramme=q.ramme!==false;
 if(Object.hasOwn(OMR,q.omr))v.omr=q.omr;if(q.plads==='fri'||Object.hasOwn(HJ,q.plads))v.plads=q.plads;if(q.str==='manuel'||Object.hasOwn(STR,q.str))v.str=q.str;if(MARK.includes(q.mark))v.mark=q.mark;
