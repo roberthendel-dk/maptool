@@ -13,8 +13,9 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 ## Miniaturekort
 Slå "Vis miniaturekort" til for at vise et lille oversigtskort oven på hovedkortet. Vælg udsnit, placering, størrelse og markør, eller træk det på plads. Markøren følger hændelsesmarkøren, eller midten af hovedkortet, hvis der ingen markør er. "Vis mobiludgave" viser grafikken, som den ser ud på en telefon.
 
-Udsnittene er lister over kommuner ét sted i koden (`SYDSJ`, `REGSJ`, `SJAELOE`):
+Udsnittene er lister over kommuner ét sted i koden (`SYDVEST`, `SYDSJ`, `REGSJ`, `SJAELOE`):
 - **Sydsjælland:** Næstved, Vordingborg, Faxe og Stevns.
+- **Syd- og Vestsjælland:** Slagelse, Sorø, Næstved, Faxe og Vordingborg. Kun de fem kommuner tegnes, og den aktuelle er orange. Man kan også selv vælge en eller flere orange kommuner.
 - **Region Sjælland:** De 17 kommuner, som regionen bestod af til og med 2026. Listen er uafhængig af den nye Region Østdanmark.
 - **Sjælland og øerne:** De 17 kommuner plus hovedstadsområdet uden Bornholm, i alt 45.
 
