@@ -26,7 +26,7 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Symbolerne er tegnet til Kort-værksted. Tekstboksen kan være sort eller have markørens farve, og skriften kan være hvid eller sort.
 
 ## Togstrækninger
-Klik på "Vælg togstrækning", og vælg fra- og til-station. Strækningen følger skinnerne i kortdata og kan vises sammen med en vej og markører. Længden er målt langs sporet. Metro, letbane, rene S-togsstationer og veteranbaner er ikke med, og strækninger kan kun vises inden for kortets område. Kortet viser skinner, ikke hvilke tog der kører.
+Klik på "Vælg togstrækning", og vælg fra- og til-station. Er der flere rimelige ruter, foreslår appen op til tre, og du kan vise en eller flere. Med "Via" bestemmer du selv ruten. Der kan være op til seks togstrækninger på kortet. Strækningen følger skinnerne i kortdata og kan vises sammen med en vej og markører. Længden er målt langs sporet. Metro, letbane, S-tog og veteranbaner er ikke med, og strækninger kan kun vises inden for kortets område. Kortet viser skinner, ikke hvilke tog der kører.
 
 ## Miniaturekort
 Slå "Vis miniaturekort" til for at vise et lille oversigtskort oven på hovedkortet. Vælg udsnit, placering, størrelse og markør, eller træk det på plads. Markøren følger hændelsesmarkøren, eller midten af hovedkortet, hvis der ingen markør er. "Vis mobiludgave" viser grafikken, som den ser ud på en telefon.
@@ -72,7 +72,7 @@ Udsnittene er lister over kommuner ét sted i koden (`SYDVEST`, `SYDSJ`, `REGSJ`
 Lokal transversal Mercator (GRS80, midtermeridian 11,75° Ø, 55,2° N, målestok 1). Nord er op midt på kortet, og drejningen er under 0,8 grader i yderkanten. Største målestoksfejl er 0,003 %. Den er defineret ét sted i appen (`PROJ`) og ét sted i scripts (`kortformat.py`).
 
 ## Udvalg og forenkling
-- I de fem kommuner: alle offentlige veje samt private veje, markveje og stier med navn. 5 km uden for: kyst og større veje. Længere ude: kyst og de største veje.
+- I de fem kommuner: alle offentlige veje samt private veje, markveje og stier med navn. 5 km uden for: kyst og større veje. Længere ude: kyst og de største veje. Mod nord går kortet lidt længere, så København H er med.
 - Udeladt: indkørsler og parkeringsveje samt private veje, markveje og stier uden navn. En navngiven indkørsel beholdes kun, hvis vejnavnet ellers ville mangle.
 - Forenkling: veje 0,8 m, kyst 2,5 m, søer 3 m, kommunegrænser 3 m, skov 4 m og bebyggelse 6 m. Miniaturekort: 130 m, og fælles kommunegrænser forenkles samlet. Øer under 0,25 km² er udeladt i miniaturekortet. Koordinater er afrundet til 0,5 m. Vejkryds bevares, så veje altid mødes.
 - Samme vejnavn regnes som to veje, når der er over 150 m imellem.
