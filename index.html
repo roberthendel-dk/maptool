@@ -22,7 +22,7 @@
 <label>Symbolets farve<select data-s="ikon"><option value="sort">Sort</option><option value="hvid">Hvid</option></select></label>
 <label>Tekstboksens baggrund<select data-s="boks"><option value="farve">Samme farve som markøren</option><option value="sort">Sort</option></select></label>
 <label>Tekstboksens skrift<select data-s="skrift"><option value="hvid">Hvid</option><option value="sort">Sort</option></select></label>
-<label>Kortstil<select data-s="stil"><option value="standard">Standard</option><option value="enkel">Enkel</option></select></label>
+<label>Kortstil<select data-s="stil"><option value="enkel">Enkel</option><option value="standard">Standard</option></select></label>
 <label><input data-s="names" type="checkbox"> Vis vejnavne</label>
 <label><input data-s="borders" type="checkbox"> Vis kommunegrænser</label>
 
@@ -174,9 +174,9 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.9',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.10',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
-const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'standard',baner:[],boks:'farve',skrift:'sort',ikon:'sort',andre:[],nr:0});
+const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'enkel',baner:[],boks:'farve',skrift:'sort',ikon:'sort',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
 /* Flere markører: s.m, s.tag, s.icon, s.b og s.n hører til den valgte markør. De øvrige ligger i s.andre, og s.nr er den valgtes plads i rækken */
 const TEMPO={rolig:3,normal:2,hurtig:1.2}; /* sekunder pr. puls */
@@ -323,7 +323,7 @@ let tilf=(x,y,t,n,vg,f,extra,a=0)=>ud.push(txt(+x.toFixed(1),+y.toFixed(1),t,n,v
 /* byer, øer og farvande */
 let st=D.steder.filter(p=>p.t<7).map(p=>({p,q:tilKort([p.x,p.y])})).filter(({q})=>inde(...q)).map(({p,q})=>{let n=0,vis=0,t=p.t,l=Math.sqrt(2**p.r*1e4)/u;
 if(t<2){n=p.r>26?36:31;vis=u>2.2}else if(t===2){n=p.r>21?28:25;vis=u>1&&u<(p.r>21?42:p.r>17?30:22)}else if(t===4){n=23;vis=u<12&&u>1}else if(t===3){n=21;vis=u<9&&u>.6}else if(t===5){n=24;vis=l>45&&l<520}else{n=22;vis=p.r?l>70&&l<900:u<22&&u>1.5}
-return vis&&{p,q,n,v:t<2?100+p.r:t===2?50+p.r:t===5?48:t===4?40:t===6?35:10}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+return vis&&{p,q,n,v:t<2?100+p.r+(enkel()&&p.k?60:0):t===2?50+p.r:t===5?48:t===4?40:t===6?35:10}}).filter(Boolean).sort((a,b)=>b.v-a.v);
 let ren=enkel(),antalVeje=0,maksVeje=u<1.5?14:9,maksByer=u>20?11:9,byer=0;
 let steder=(min,max)=>{for(let{p,q:[x,y],n,v}of st)if(v>=min&&v<max){if(ren){if(p.t<5&&byer>=maksByer||p.t===3&&u>4)continue;n=Math.round(n*.88)}let g=p.t>4,vand=p.t===6,w=width(p.n,n)*(g?1.12:1),flyt=(ender.length?[[0,0],[0,-n*1.15],[0,n*1.25],[-w/2-26,0],[w/2+26,0]]:[[0,0]]).find(([a,b])=>fri(cirk(x+a,y+b,w,n*1.25)));if(!flyt)continue;x+=flyt[0];y+=flyt[1];let c=cirk(x,y,w,n*1.25);tag(c);if(p.t<5)byer++;tilf(x,y+n*.35,p.n,n,p.t<2?700:g?500:600,ren&&p.t>1?REN.navn:vand?'#77736c':g?'#5f5852':'#231f20',g?' letter-spacing="2"'+(vand?' font-style="italic"':''):'')}};
 steder(45,1e3);
@@ -689,7 +689,8 @@ Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:
 names:d.names!==false,borders:d.borders!==false});
 if(erIkon(d.icon))r.icon=d.icon;r.tegn=t('tegn',2);if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&&/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&&typeof o.n==='string'&&p(o.at))r.road={t:'vej',n:o.n,at:o.at};
-if(Object.hasOwn(PAPIR,d.stil))r.stil=d.stil;r.puls=d.puls===true;if(Object.hasOwn(TEMPO,d.tempo))r.tempo=d.tempo;r.boks=d.boks==='farve'?'farve':'sort';r.skrift=r.boks==='farve'&&d.skrift==='sort'?'sort':'hvid';r.ikon=['sort','hvid'].includes(d.ikon)?d.ikon:letlæst(r.color);
+r.stil=Object.hasOwn(PAPIR,d.stil)?d.stil:'standard'; /* projekter fra før stilen fandtes */
+r.puls=d.puls===true;if(Object.hasOwn(TEMPO,d.tempo))r.tempo=d.tempo;r.boks=d.boks==='farve'?'farve':'sort';r.skrift=r.boks==='farve'&&d.skrift==='sort'?'sort':'hvid';r.ikon=['sort','hvid'].includes(d.ikon)?d.ikon:letlæst(r.color);
 for(let e of(Array.isArray(d.baner)?d.baner:[d.bane]).slice(0,6))if(e&&typeof e.fra==='string'&&typeof e.til==='string'&&Array.isArray(e.l)){let l=e.l.filter(p).slice(0,6000);if(l.length>1)r.baner.push({fra:e.fra.slice(0,60),til:e.til.slice(0,60),via:typeof e.via==='string'?e.via.slice(0,200):'',km:Number.isFinite(e.km)?e.km:0,l})}
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;
 let bk=b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)?b:[...B0];r.b=bk(d.b);r.n=t('n',90);
