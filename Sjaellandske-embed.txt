@@ -1,0 +1,101 @@
+<iframe title="Kortværk – Fjordby" sandbox="allow-scripts allow-downloads" style="border:0;width:100%;display:block;height:1050px" srcdoc="&lt;!doctype html&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Kortværk&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f7efe3;font:14px system-ui;color:#231f20}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#231f20;padding:15px 3%;color:white}strong{font-size:22px;letter-spacing:-1px}small{color:#fcf9f4;margin-right:auto}main{display:grid;grid-template-columns:280px 1fr;max-width:1300px;margin:auto}aside{background:#fcf9f4;padding:20px}article{padding:18px;min-width:0}button,input,select,textarea{font:inherit;border:1px solid #dcd4c8;border-radius:7px;background:white;color:#231f20;padding:10px}button{cursor:pointer;font-weight:600}button:hover{background:#ffe3bf}header button{color:#231f20;background:#f58b1b;border:0}label{display:block;font-weight:600;margin:0 0 15px;font-size:13px}input:not([type=checkbox]),select,textarea{width:100%;margin-top:5px;font-weight:400;font-size:14px}input[type=checkbox]{accent-color:#f58b1b}p{line-height:1.55;font-size:13px;color:#363330}#paper{background:white;box-shadow:0 3px 20px #231f2012;cursor:crosshair;touch-action:none}svg{display:block}nav,footer{justify-content:space-between}nav{margin-bottom:13px}dialog{border:none;border-radius:12px;width:min(540px,95%);color:inherit}dialog::backdrop{background:#231f2099}textarea{height:160px;margin-bottom:12px;font:12px monospace}hr{border:none;border-top:1px solid #dcd4c8;margin:18px 0}#status{font-size:12px;color:#363330}@media(max-width:730px){main{display:flex;flex-direction:column}article{order:-1;padding:10px}header button,button{font-size:12px;padding:8px}nav{font-size:12px}aside{padding:14px}}
+&lt;/style&gt;
+&lt;header&gt;&lt;strong&gt;◈ Kortværk&lt;/strong&gt;&lt;small&gt;● Offline&lt;/small&gt;&lt;button id=&quot;export&quot;&gt;Kopiér embed-kode&lt;/button&gt;&lt;/header&gt;
+&lt;main&gt;&lt;aside&gt;
+&lt;label&gt;Fremhæv vej&lt;select id=&quot;road&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;footer&gt;&lt;button id=&quot;trace&quot;&gt;Tegn strækning&lt;/button&gt;&lt;button id=&quot;undo&quot;&gt;Fortryd&lt;/button&gt;&lt;/footer&gt;&lt;p id=&quot;help&quot;&gt;Vælg en vej eller tegn med klik.&lt;/p&gt;&lt;label&gt;Overskrift&lt;input id=&quot;title&quot; maxlength=&quot;64&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Forklaring&lt;input id=&quot;legend&quot; maxlength=&quot;95&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Tekst ved markør&lt;input id=&quot;tag&quot; maxlength=&quot;50&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Symbol&lt;select id=&quot;icon&quot;&gt;&lt;option&gt;Bil&lt;/option&gt;&lt;option&gt;Punkt&lt;/option&gt;&lt;option&gt;Advarsel&lt;/option&gt;&lt;option&gt;Ingen&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Farve&lt;select id=&quot;color&quot;&gt;&lt;option value=&quot;#f58b1b&quot;&gt;Orange&lt;/option&gt;&lt;option value=&quot;#0064af&quot;&gt;Blå&lt;/option&gt;&lt;option value=&quot;#007365&quot;&gt;Grøn&lt;/option&gt;&lt;option value=&quot;#7745b4&quot;&gt;Lilla&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;names&quot; type=&quot;checkbox&quot;&gt; Vis vejnavne&lt;/label&gt;
+&lt;label&gt;Forbehold&lt;input id=&quot;note&quot; maxlength=&quot;80&quot;&gt;&lt;/label&gt;
+&lt;hr&gt;&lt;b&gt;Om kortet&lt;/b&gt;&lt;p&gt;Fiktivt bykort til afprøvning. Vejnavne og forløb er opfundet. Du kan vælge en vej eller tegne din egen strækning på kortet.&lt;/p&gt;
+&lt;button id=&quot;reset&quot;&gt;Nulstil demo&lt;/button&gt;&lt;/aside&gt;
+&lt;article&gt;&lt;nav&gt;&lt;b&gt;Fjordby · Demo&lt;/b&gt;&lt;span id=&quot;status&quot;&gt;Klik på kortet for at placere markøren&lt;/span&gt;&lt;/nav&gt;&lt;div id=&quot;paper&quot;&gt;&lt;/div&gt;
+&lt;footer&gt;&lt;p&gt;Træk i tekstboksen eller vejnavnene for at flytte dem.&lt;/p&gt;&lt;div&gt;&lt;button id=&quot;svg&quot;&gt;Gem SVG&lt;/button&gt; &lt;button id=&quot;png&quot;&gt;Gem PNG&lt;/button&gt;&lt;/div&gt;&lt;/footer&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;dialog id=&quot;modal&quot;&gt;&lt;b&gt;Indsæt på en anden side&lt;/b&gt;&lt;select id=&quot;format&quot;&gt;&lt;option&gt;Færdig grafik · ren SVG&lt;/option&gt;&lt;option&gt;Færdig grafik · iframe&lt;/option&gt;&lt;option&gt;Redigerbart kort · iframe med JavaScript&lt;/option&gt;&lt;/select&gt;&lt;p id=&quot;info&quot;&gt;&lt;/p&gt;&lt;textarea id=&quot;code&quot; readonly&gt;&lt;/textarea&gt;&lt;footer&gt;&lt;button id=&quot;close&quot;&gt;Luk&lt;/button&gt;&lt;button id=&quot;copy&quot;&gt;Kopiér kode&lt;/button&gt;&lt;/footer&gt;&lt;/dialog&gt;
+&lt;script&gt;
+'use strict';
+const $=id=&gt;document.getElementById(id),raw='&lt;!doctype html&gt;'+document.documentElement.outerHTML;
+const esc=t=&gt;String(t).replaceAll('&amp;','&amp;amp;').replaceAll('&lt;','&amp;lt;').replaceAll('&gt;','&amp;gt;').replaceAll('&quot;','&amp;quot;');
+const roads=[
+['Brogade','M0 794L246 690 455 622 670 572 884 536 1090 499 1340 432',544,563],
+['Parkvej','M144 0L212 224 279 434 367 650 444 848 535 1070',269,387],
+['Stationsvej','M0 388L210 339 372 281 511 264 728 244 942 200 1077 140 1190 0',608,218],
+['Engstien','M18 943L268 830 416 780 609 727 816 689 956 644 1130 596 1340 560',720,746],
+['Møllevej','M715 0L728 244 750 395 781 552 816 689 900 825 1040 1070',823,356],
+['Havnevej','M1013 0L942 200 985 338 1032 510 1084 609 1120 754 1197 902 1340 966',1128,687]];
+const minor='M0 138L180 107 341 69 555 43 715 28 M0 246L212 224 376 186 580 145 720 131 M65 0L110 225 145 353 M302 0L372 281 401 389 455 622 503 757 M477 0L511 264 565 477 609 586 660 717 M587 0L646 254 676 408 702 566 M848 0L831 223 858 368 884 536 919 654 M279 434L401 389 537 363 662 348 742 329 843 304 964 268 M35 380L88 563 156 730 M0 493L252 363 M0 624L111 603 316 527 430 492 565 477 676 464 761 450 872 428 1005 402 M219 711L138 536 91 367 M257 692L299 818 393 1070 M0 882L174 802 268 767 398 724 479 697 627 656 799 628 M0 1034L221 920 441 848 638 788 843 735 M612 1070L503 757 M730 1070L654 865 609 727 M816 1070L740 888 692 712 M934 1070L854 906 772 696 M427 1031L590 968 692 948 879 897 1027 817 M473 918L647 872 812 839 991 755 1115 738 M940 200L1163 256 1340 243 M1077 140L1248 197 1340 170 M1130 596L1214 716 1266 842 1340 864 M1164 840L1324 759 M29 771L59 870 89 911 166 1070 M181 870L267 1070 M72 1005L153 976 335 922 M938 640L1021 819 1135 1045 M1151 0L1134 65 1340 113 M388 332L523 314 M183 454L233 568 M43 186L268 143 M310 432L368 568 440 551 M1020 318L1150 297 M1064 656L997 682 1013 723 M560 567L531 507 456 530 M724 797L801 768 M602 338L618 422 688 409 M531 101L556 197 630 178';
+const landscape='&lt;path fill=&quot;#eae1cf&quot; d=&quot;M383 289L502 273 522 353 409 378Z M32 949L259 842 281 889 55 993Z M738 10L837 10 820 210 740 227Z M920 832L1057 780 1118 900 1004 976Z&quot;/&gt;&lt;path fill=&quot;#d9d8d4&quot; d=&quot;M1340 280Q1228 298 1194 350T1123 413L1099 460 1140 540 1229 523 1270 602 1340 617Z M1110 436Q1025 389 916 479T746 555Q656 555 608 653T408 883Q331 929 315 1070H350Q356 961 432 907T636 666Q683 586 748 585T940 499Q1022 424 1110 470Z&quot;/&gt;';
+const init=()=&gt;({title:'Brogade lukker ved åen',legend:'Den markerede strækning er spærret for biler',tag:'Lukket ved broen',icon:'Advarsel',color:'#f58b1b',names:true,note:'Placeringen er omtrentlig',road:'0',points:[],m:[702,567],b:[67,-117],labels:roads.map(r=&gt;r.slice(2))});
+let s=/*STATE*/{&quot;title&quot;:&quot;Brogade lukker ved åen&quot;,&quot;legend&quot;:&quot;Den markerede strækning er spærret for biler&quot;,&quot;tag&quot;:&quot;Lukket ved broen&quot;,&quot;icon&quot;:&quot;Advarsel&quot;,&quot;color&quot;:&quot;#f58b1b&quot;,&quot;names&quot;:true,&quot;note&quot;:&quot;Placeringen er omtrentlig&quot;,&quot;road&quot;:&quot;0&quot;,&quot;points&quot;:[],&quot;m&quot;:[702,567],&quot;b&quot;:[67,-117],&quot;labels&quot;:[[544,563],[269,387],[608,218],[720,746],[823,356],[1128,687]]},drag,topY,bx,by,bw;
+const paper=$('paper'),ctx=document.createElement('canvas').getContext('2d');
+function width(t,n){ctx.font='bold '+n+'px sans-serif';return ctx.measureText(t).width}
+function txt(x,y,t,n,b=400,c='#231f20',extra='',max=1280){return '&lt;text x=&quot;'+x+'&quot; y=&quot;'+y+'&quot; font-size=&quot;'+Math.min(n,n*max/Math.max(1,width(t,n)))+'&quot; font-weight=&quot;'+b+'&quot; fill=&quot;'+c+'&quot; '+extra+'&gt;'+esc(t)+'&lt;/text&gt;'}
+const clamp=(x,l,h)=&gt;Math.max(l,Math.min(h,x));
+function draw(edit=false){
+let c=s.color,[a,b]=s.m;
+topY=200;
+let out='&lt;rect x=&quot;34&quot; y=&quot;24&quot; width=&quot;216&quot; height=&quot;43&quot; rx=&quot;6&quot; fill=&quot;#231f20&quot;/&gt;'+txt(52,54,'FIKTIVT KORT',24,700,'#fcf9f4')+txt(34,130,s.title,59,750,'#231f20')+txt(36,177,s.legend,31,400,'#363330');
+out+='&lt;svg x=&quot;34&quot; y=&quot;'+topY+'&quot; width=&quot;1340&quot; height=&quot;1070&quot; overflow=&quot;hidden&quot;&gt;&lt;rect width=&quot;1340&quot; height=&quot;1070&quot; fill=&quot;#f8f2e8&quot;/&gt;'+landscape+'&lt;g fill=&quot;none&quot; stroke=&quot;#dcd4c8&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;'+minor+'&quot;/&gt;';
+for(let r of roads)out+='&lt;path stroke=&quot;#c9bfb1&quot; stroke-width=&quot;19&quot; d=&quot;'+r[1]+'&quot;/&gt;&lt;path stroke=&quot;white&quot; stroke-width=&quot;14&quot; d=&quot;'+r[1]+'&quot;/&gt;';
+let d=s.road&gt;=0?roads[s.road][1]:s.road==='-2'&amp;&amp;s.points.length?'M'+s.points.join(' '):'';
+if(d)out+='&lt;path stroke=&quot;white&quot; stroke-width=&quot;20&quot; d=&quot;'+d+'&quot;/&gt;&lt;path stroke=&quot;'+c+'&quot; stroke-width=&quot;13&quot; d=&quot;'+d+'&quot;/&gt;';
+out+='&lt;/g&gt;';
+if(edit&amp;&amp;s.road==='-2')for(let [x,y] of s.points)out+='&lt;circle cx=&quot;'+x+'&quot; cy=&quot;'+y+'&quot; r=&quot;9&quot; stroke=&quot;'+c+'&quot; stroke-width=&quot;4&quot; fill=&quot;white&quot;/&gt;';
+if(s.names)roads.forEach(([n],i)=&gt;{if(i!=s.road)out+=txt(...s.labels[i],n,25,600,'#363330','text-anchor=&quot;middle&quot; font-style=&quot;normal&quot; stroke=&quot;white&quot; stroke-width=&quot;5&quot; paint-order=&quot;stroke&quot; '+(edit?'cursor=&quot;move&quot; data-k=&quot;'+i+'&quot;':''))});
+out+=txt(1163,455,'Fjorden',30,500,'#363330')+txt(49,1020,'FJORDBY',36,700,'#363330','letter-spacing=&quot;5&quot;');
+if(s.icon!=='Ingen'){
+bw=Math.min(760,width(s.tag,28)+44);bx=clamp(a+s.b[0],4,1336-bw);by=clamp(b+s.b[1],31,1039);
+if(s.b[0]===40&amp;&amp;a+40+bw&gt;1336)bx=Math.max(4,a-bw-40);
+out+='&lt;g fill=&quot;#231f20&quot;&gt;';
+if(s.tag)out+='&lt;path stroke=&quot;'+c+'&quot; stroke-width=&quot;4&quot; d=&quot;M'+a+' '+b+'L'+(bx+bw/2)+' '+by+'&quot;/&gt;&lt;g '+(edit?'cursor=&quot;move&quot; data-k=&quot;box&quot;':'')+'&gt;&lt;rect x=&quot;'+bx+'&quot; y=&quot;'+(by-28)+'&quot; width=&quot;'+bw+'&quot; height=&quot;56&quot; rx=&quot;10&quot;/&gt;'+txt(bx+22,by+10,s.tag,28,700,'white','',bw-44)+'&lt;/g&gt;';
+out+='&lt;g fill=&quot;'+c+'&quot; transform=&quot;translate('+a+' '+b+')&quot; stroke=&quot;white&quot; stroke-width=&quot;5&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;circle r=&quot;26&quot;/&gt;&lt;path stroke=&quot;'+(c==='#f58b1b'?'#231f20':'white')+'&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; d=&quot;'+({Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1'})[s.icon]+'&quot;/&gt;&lt;/g&gt;&lt;/g&gt;'}
+out+='&lt;/svg&gt;';
+out+=txt(35,topY+1125,s.note,26,500,'#363330')+txt(35,topY+1170,'Kortværk   /   Fiktive vejforløb   /   Ikke målfast',24,500,'#363330');
+return '&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;100%&quot; viewBox=&quot;0 0 1408 '+(topY+1205)+'&quot; style=&quot;display:block;width:100%;height:auto&quot; font-family=&quot;sans-serif&quot; role=&quot;img&quot; aria-label=&quot;'+esc(['Demo',s.title,s.legend,s.icon==='Ingen'?'':s.tag,s.note].join('. '))+'&quot;&gt;&lt;rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;#fcf9f4&quot;/&gt;'+out+'&lt;/svg&gt;'}
+const show=()=&gt;paper.innerHTML=draw(true);
+$('road').add(new Option('Ingen fremhævelse','-1'));
+roads.forEach(([n],i)=&gt;$('road').add(new Option(n,i)));
+function sync(){for(let k in s)if($(k))$(k)[k==='names'?'checked':'value']=s[k];show()}
+document.querySelector('aside').oninput=e=&gt;{
+let k=e.target.id;s[k]=k==='names'?e.target.checked:e.target.value;
+if(k==='road'){if(tracing)toggle();s.legend=$('legend').value=s.road==='-2'?'Valgt strækning':s.road&lt;0?'':'Den markerede vej er '+roads[s.road][0]}
+show()};
+let tracing=false;
+$('road').add(new Option('Egen strækning','-2'));
+function toggle(){tracing=!tracing;$('trace').textContent=tracing?'Færdig':'Tegn strækning';$('status').textContent=tracing?'Klik langs vejen og vælg Færdig':'Klik på kortet for at placere markøren';$('help').textContent=tracing?'Klik mindst to steder. Fortryd fjerner seneste punkt.':'Vælg en vej eller tegn med klik.'}
+$('trace').onclick=()=&gt;{if(!tracing){if(s.road!=='-2'){s.points=[];s.legend='Valgt strækning'}s.road='-2'}toggle();sync()};
+$('undo').onclick=()=&gt;{s.points.pop();show()};
+$('reset').onclick=()=&gt;{if(tracing)toggle();s=init();sync()};sync();
+function point(e){let r=paper.getBoundingClientRect();return [Math.round((e.clientX-r.left)*1408/r.width)-34,Math.round((e.clientY-r.top)*1408/r.width)-topY]}
+paper.onpointerdown=e=&gt;{
+let [x,y]=point(e);if(x&lt;0||x&gt;1340||y&lt;0||y&gt;1070)return;
+if(tracing){s.points.push([x,y]);show();return}
+let k=e.target.closest('[data-k]')?.dataset.k??'marker';
+let [u,v]=k==='box'?[bx,by]:k==='marker'?[x,y]:s.labels[k];
+drag={k,dx:u-x,dy:v-y};paper.setPointerCapture(e.pointerId);move(e)};
+function move(e){if(!drag)return;let {k,dx,dy}=drag,[x,y]=point(e);x+=dx;y+=dy;
+if(k==='box')s.b=[x-s.m[0],y-s.m[1]];
+else if(k==='marker')s.m=[clamp(x,30,1310),clamp(y,30,1040)];
+else {let r=width(roads[k][0],25)/2;s.labels[k]=[clamp(x,r,1340-r),clamp(y,27,1058)]}
+show()}
+paper.onpointermove=move;paper.onlostpointercapture=paper.onpointerup=paper.onpointercancel=()=&gt;drag=null;
+function prepare(){
+let i=$('format').selectedIndex,g=draw(),editor=raw.replace(/let s=\/\*STATE\*\/.*?,drag,topY,bx,by,bw;/,()=&gt; 'let s=/*STATE*/'+JSON.stringify(s).replaceAll('&lt;','\\u003c')+',drag,topY,bx,by,bw;');
+let src=i===2?editor:'&lt;!doctype html&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;body style=&quot;margin:0&quot;&gt;'+g;
+$('code').value=i===0?g:'&lt;iframe title=&quot;Kortværk – Fjordby&quot; sandbox=&quot;'+(i===2?'allow-scripts allow-downloads':'')+'&quot; style=&quot;border:0;width:100%;display:block;'+(i===2?'height:1050px':'aspect-ratio:1408/'+(topY+1205))+'&quot; srcdoc=&quot;'+esc(src)+'&quot;&gt;&lt;/iframe&gt;';
+$('info').textContent=['Ren SVG uden script. Indsæt i et HTML-felt, der tillader SVG.','Kræver tilladelse til iframe og srcdoc. Ingen scripts.','Alle kontroller og data følger med. Kræver iframe, srcdoc og lokale scripts. Ændringer gælder kun den åbne visning.'][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
+$('copy').textContent='Kopiér kode'}
+$('export').onclick=()=&gt;{prepare();$('modal').showModal();$('code').select()};
+$('format').onchange=prepare;$('close').onclick=()=&gt;$('modal').close();
+$('copy').onclick=async()=&gt;{let t=$('code');t.select();try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Kopieret ✓'}catch{ $('copy').textContent=document.execCommand('copy')?'Kopieret ✓':'Brug ⌘C / Ctrl+C'}};
+function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kortvaerk.'+ext;a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),3000)}
+const svgBlob=()=&gt;new Blob([draw()],{type:'image/svg+xml;charset=utf-8'});
+$('svg').onclick=()=&gt;save(svgBlob(),'svg');
+$('png').onclick=()=&gt;{let img=new Image(),cv=document.createElement('canvas');cv.width=2816;cv.height=(topY+1205)*2;img.onload=()=&gt;{cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);cv.toBlob(b=&gt;save(b,'png'))};img.src=URL.createObjectURL(svgBlob())};
+&lt;/script&gt;
+"></iframe>
