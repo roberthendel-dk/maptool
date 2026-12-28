@@ -22,6 +22,9 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 - Der er 147.325 adresser fra OpenStreetMap. Helt nye adresser kan mangle, til kortdata opdateres.
 - I den redigerbare iframe følger husnumre kun med, når udsnittet har højst 8.000 adresser.
 
+## Vej og flere markører på samme tid
+Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles.
+
 ## Miniaturekort
 Slå "Vis miniaturekort" til for at vise et lille oversigtskort oven på hovedkortet. Vælg udsnit, placering, størrelse og markør, eller træk det på plads. Markøren følger hændelsesmarkøren, eller midten af hovedkortet, hvis der ingen markør er. "Vis mobiludgave" viser grafikken, som den ser ud på en telefon.
 

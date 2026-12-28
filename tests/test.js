@@ -49,7 +49,7 @@ for(let[k,v]of[['title','Øvelse: Algade <er> "lukket"'],['tag','Æblegård & S�
 await klik(p,500,560);let s1=await S(p);t('klik placerer markør',!!s1.m);
 await traek(p,[900,860],[700,700]);let s2=await S(p);t('træk panorerer uden at flytte markøren',s2.view.c+''!==s1.view.c+''&&s2.m+''===s1.m+'');
 let geo1=await p.evaluate(()=>ll2k(s.m)),af=await p.evaluate(()=>{let a=k2ll(ll2k(s.m)),p=PROJ.frem(a),q=PROJ.frem(s.m);return Math.hypot(p[0]-q[0],p[1]-q[1])});t('markøren ligger fast geografisk',af<.2,af.toFixed(3)+' m');
-await p.mouse.move(700,600);await p.mouse.wheel(0,-240);await p.waitForTimeout(700);t('zoom med musehjul',(await S(p)).view.u<s2.view.u);await p.click('#ud');await p.click('#ind');
+await p.locator('#paper').evaluate(e=>e.scrollIntoView());await p.mouse.move(700,400);await p.mouse.wheel(0,-240);await p.waitForTimeout(700);t('zoom med musehjul',(await S(p)).view.u<s2.view.u);await p.click('#ud');await p.click('#ind');
 let m0=await p.evaluate(()=>ll2k(s.m));await traek(p,m0,[m0[0]+60,m0[1]+40]);t('markør kan trækkes',(await S(p)).m+''!==s1.m+'');
 let bo=await p.evaluate(()=>[bx+bw/2,by]);await traek(p,bo,[bo[0]+90,bo[1]-120]);let s3=await S(p);t('tekstboks kan trækkes',s3.b+''!==s1.b+'');
 let la=await p.evaluate(()=>{let l=labs.find(l=>l.i==null&&l.x>200&&l.x<1000&&l.y>300);return[l.x,l.y,vejnavn(l.g)]});await traek(p,la,[la[0]+50,la[1]+60]);let s4=await S(p);t('vejnavn kan flyttes',s4.labels.length===1&&s4.labels[0].n===la[2],la[2]);
