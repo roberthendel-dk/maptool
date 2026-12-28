@@ -19,7 +19,8 @@
 <label id="pulsfelt"><input data-s="puls" type="checkbox"> <span id="mpuls">Pulserende markør</span></label>
 <label id="tempofelt" hidden>Pulsens tempo<select data-s="tempo"><option value="rolig">Rolig</option><option value="normal">Normal</option><option value="hurtig">Hurtig</option></select></label>
 <label>Farve<select data-s="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
-<label>Tekstboksens baggrund<select data-s="boks"><option value="sort">Sort</option><option value="farve">Samme farve som markøren</option></select></label>
+<label>Symbolets farve<select data-s="ikon"><option value="sort">Sort</option><option value="hvid">Hvid</option></select></label>
+<label>Tekstboksens baggrund<select data-s="boks"><option value="farve">Samme farve som markøren</option><option value="sort">Sort</option></select></label>
 <label>Tekstboksens skrift<select data-s="skrift"><option value="hvid">Hvid</option><option value="sort">Sort</option></select></label>
 <label>Kortstil<select data-s="stil"><option value="standard">Standard</option><option value="enkel">Enkel</option></select></label>
 <label><input data-s="names" type="checkbox"> Vis vejnavne</label>
@@ -175,10 +176,11 @@ const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 /* Versionsnummer og standardkredit rettes her */
 const VERSION='1.9',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
-const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'standard',baner:[],boks:'sort',skrift:'hvid',andre:[],nr:0});
+const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'standard',baner:[],boks:'farve',skrift:'sort',ikon:'sort',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
 /* Flere markører: s.m, s.tag, s.icon, s.b og s.n hører til den valgte markør. De øvrige ligger i s.andre, og s.nr er den valgtes plads i rækken */
 const TEMPO={rolig:3,normal:2,hurtig:1.2}; /* sekunder pr. puls */
+const letlæst=c=>c==='#f58b1b'?'sort':'hvid'; /* sort er lettest at læse på orange, hvid på de mørke farver */
 const MF=['m','tag','icon','b','n','tegn','puls'],B0=[40,-70],uddrag=o=>Object.fromEntries(MF.map(k=>[k,k==='tegn'?o[k]??'':k==='puls'?o[k]===true:o[k]]));
 const alleM=()=>{let l=s.andre.map(uddrag);l.splice(s.nr,0,uddrag(s));return l},synlige=()=>alleM().map((k,i)=>({...k,i})).filter(k=>k.m&&k.icon!=='Ingen');
 function sætM(l,i){if(!l.length)l=[{m:null,tag:'',icon:'Punkt',b:[...B0],n:'',tegn:''}];i=clamp(i,0,l.length-1);Object.assign(s,uddrag(l[i]));s.nr=i;s.andre=l.filter((_,j)=>j!==i).map(uddrag)}
@@ -382,7 +384,7 @@ let ml=markører(),fl=ml.length>1,pl=ml.filter(k=>k.puls);
 /* Ringen er usynlig uden CSS. Den bevæger sig derfor kun, hvor animationer er tilladt, og generer ikke, hvis et CMS fjerner <style> */
 if(pl.length)out+='<style>@keyframes kv-puls{0%{transform:scale(1);opacity:1}80%,100%{transform:scale(3.4);opacity:0}}.kv-puls{animation:kv-puls '+TEMPO[s.tempo]+'s ease-out infinite;transform-origin:0 0}@media(prefers-reduced-motion:reduce){.kv-puls{animation:none}}</style>'+pl.map(k=>'<g transform="translate('+k.a+' '+k.y0+')"><circle class="kv-puls" r="26" fill="'+c+'" fill-opacity=".38" stroke="'+c+'" stroke-width="4" opacity="0"/></g>').join('');
 for(let{a,y0:b,q,i,tag}of ml)if(tag){let e=[a,b,rund(q.x+q.w/2),q.y];if(i===s.nr){bx=q.x;by=q.y;bw=q.w}out+='<g fill="#231f20"><path stroke="'+c+'" stroke-width="4" d="M'+e[0]+' '+e[1]+'L'+e[2]+' '+e[3]+'"/><g'+(edit?' cursor="move" data-k="b'+i+'"':'')+'><rect x="'+rund(q.x)+'" y="'+rund(q.y-28)+'" width="'+rund(q.w)+'" height="56" rx="10"'+(s.boks==='farve'?' fill="'+c+'" stroke="white" stroke-width="3"':'')+'/>'+txt(rund(q.x+22),rund(q.y+10),tag,28,700,s.skrift==='sort'?'#231f20':'white','',q.w-44)+'</g></g>'}
-for(let{a,y0:b,i,icon,tegn}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/>'+(icon==='Tegn'?txt(0,10.5,tegn,30,700,c==='#f58b1b'?'#231f20':'white','text-anchor="middle" stroke="none"',38):'<path stroke="'+(c==='#f58b1b'?'#231f20':'white')+'" stroke-width="'+(['Bil','Punkt','Advarsel'].includes(icon)?3.5:3)+'" stroke-linecap="round" fill="none" d="'+IKON[icon]+'"/>')+'</g>';
+for(let{a,y0:b,i,icon,tegn}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/>'+(icon==='Tegn'?txt(0,10.5,tegn,30,700,s.ikon==='sort'?'#231f20':'white','text-anchor="middle" stroke="none"',38):'<path stroke="'+(s.ikon==='sort'?'#231f20':'white')+'" stroke-width="'+(['Bil','Punkt','Advarsel'].includes(icon)?3.5:3)+'" stroke-linecap="round" fill="none" d="'+IKON[icon]+'"/>')+'</g>';
 return out}
 
 /* Bygger hele grafikken. Bruges både til forhåndsvisning (edit) og alle eksporter */
@@ -461,8 +463,9 @@ function sync(){document.querySelectorAll('[data-s]').forEach(e=>e[e.type==='che
 $('undo').onclick=()=>hop(-1);$('redo').onclick=()=>hop(1);
 addEventListener('keydown',e=>{if(!D||$('modal').open||!(e.ctrlKey||e.metaKey)||e.altKey||e.target===$('find'))return;let k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();hop(k==='y'||e.shiftKey?1:-1)}});
 
-document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k||!D)return;s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='icon'&&s.icon==='Tegn'&&!s.tegn){s.tegn=næsteTegn();sync()}if(k==='boks'||k==='skrift'){ /* undgå sort skrift på sort boks, og start med den skrift, der er lettest at læse */
-if(k==='boks')s.skrift=s.boks==='farve'&&s.color==='#f58b1b'?'sort':'hvid';else if(s.skrift==='sort'&&s.boks==='sort')s.boks='farve';sync()}show();commitSnart()});
+document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k||!D)return;s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='icon'&&s.icon==='Tegn'&&!s.tegn){s.tegn=næsteTegn();sync()}if(k==='color'){s.ikon=letlæst(s.color);if(s.boks==='farve')s.skrift=s.ikon;sync()}
+if(k==='boks'||k==='skrift'){ /* undgå sort skrift på sort boks, og start med den skrift, der er lettest at læse */
+if(k==='boks')s.skrift=s.boks==='farve'?letlæst(s.color):'hvid';else if(s.skrift==='sort'&&s.boks==='sort')s.boks='farve';sync()}show();commitSnart()});
 document.querySelector('aside').addEventListener('change',e=>{if(e.target.dataset.s&&D){felt();commit()}});
 function vælgVej(r){medAuto(()=>s.road=r)}
 function skift(m){mode=mode===m?'':m;if(mode==='egen'&&s.road?.t!=='egen'){s.points=[];vælgVej({t:'egen'});}
@@ -686,7 +689,7 @@ Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:
 names:d.names!==false,borders:d.borders!==false});
 if(erIkon(d.icon))r.icon=d.icon;r.tegn=t('tegn',2);if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&&/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&&typeof o.n==='string'&&p(o.at))r.road={t:'vej',n:o.n,at:o.at};
-if(Object.hasOwn(PAPIR,d.stil))r.stil=d.stil;r.puls=d.puls===true;if(Object.hasOwn(TEMPO,d.tempo))r.tempo=d.tempo;if(d.boks==='farve'){r.boks='farve';if(d.skrift==='sort')r.skrift='sort'}
+if(Object.hasOwn(PAPIR,d.stil))r.stil=d.stil;r.puls=d.puls===true;if(Object.hasOwn(TEMPO,d.tempo))r.tempo=d.tempo;r.boks=d.boks==='farve'?'farve':'sort';r.skrift=r.boks==='farve'&&d.skrift==='sort'?'sort':'hvid';r.ikon=['sort','hvid'].includes(d.ikon)?d.ikon:letlæst(r.color);
 for(let e of(Array.isArray(d.baner)?d.baner:[d.bane]).slice(0,6))if(e&&typeof e.fra==='string'&&typeof e.til==='string'&&Array.isArray(e.l)){let l=e.l.filter(p).slice(0,6000);if(l.length>1)r.baner.push({fra:e.fra.slice(0,60),til:e.til.slice(0,60),via:typeof e.via==='string'?e.via.slice(0,200):'',km:Number.isFinite(e.km)?e.km:0,l})}
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;
 let bk=b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)?b:[...B0];r.b=bk(d.b);r.n=t('n',90);
