@@ -9,7 +9,7 @@
 <div class="find"><label>Find by, vej, adresse eller koordinat<input id="find" type="search" autocomplete="off" placeholder="Fx Algade 12, E47 eller Præstø" role="combobox" aria-expanded="false" aria-controls="hits" disabled></label><ul id="hits" role="listbox" aria-label="Søgeresultater" hidden></ul></div>
 <div id="valgt" class="valgt" hidden><span></span><button id="fjernvej">Fjern</button></div>
 <div id="baneliste"></div>
-<footer><button id="pick" aria-pressed="false">Klik på vej</button><button id="trace" aria-pressed="false">Tegn strækning</button><button id="fjernpunkt" hidden>Fjern punkt</button></footer><p id="help"></p><button id="banevis" aria-expanded="false" hidden>Vælg togstrækning</button><div id="banevalg" hidden><label>Fra station<select id="banefra"></select></label><label>Til station<select id="banetil"></select></label><label>Via (valgfri)<select id="banevia"></select></label><div id="baneruter"></div></div>
+<footer><button id="pick" aria-pressed="false">Klik på vej</button><button id="trace" aria-pressed="false">Tegn strækning</button><button id="fjernpunkt" hidden>Fjern punkt</button></footer><p id="help"></p><button id="banevis" aria-expanded="false" hidden>Vælg togstrækning</button><div id="banevalg" hidden><label>Fra station<select id="banefra"></select></label><label>Til station<select id="banetil"></select></label><label>Via (valgfri)<select id="banevia"></select></label><label hidden>Og via<select id="banevia2"></select></label><label hidden>Og via<select id="banevia3"></select></label><label hidden>Og via<select id="banevia4"></select></label><div id="baneruter"></div></div>
 <div id="mliste" hidden><b>Markører</b><ul></ul></div><footer id="mknap" hidden><button id="nym">Ny markør</button><button id="visalt">Vis alt på kortet</button></footer>
 <label>Overskrift<input data-s="title" maxlength="64" placeholder="Fx: Vejen lukker i weekenden"></label>
 <label>Forklaring<input data-s="legend" maxlength="95" placeholder="Fx: Den markerede strækning er spærret"></label>
@@ -170,7 +170,7 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.5',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.6',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
 const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',baner:[],boks:'sort',skrift:'hvid',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
@@ -263,7 +263,7 @@ function dijkstra(s0,straf){let{X,E}=skinnenet(),d=new Float64Array(X.length).fi
 while(h.length){let[w,a]=h[0],z=h.pop();if(h.length){let i=0;for(;;){let j=2*i+1;if(j>=h.length)break;if(j+1<h.length&&h[j+1][0]<h[j][0])j++;if(h[j][0]>=z[0])break;h[i]=h[j];i=j}h[i]=z}
 if(w>d[a])continue;for(let k=0,e=E[a];k<e.length;k+=2){let b=e[k],v=w+e[k+1]*(straf&&straf[a]&&straf[b]?4:1);if(v<d[b]){d[b]=v;f[b]=a;let i=h.length;h.push(0);while(i&&h[(i-1)>>1][0]>v){h[i]=h[(i-1)>>1];i=(i-1)>>1}h[i]=[v,b]}}}
 return{s:s0,d,f}}
-function ruterFra(p){let k=knude(p);if(!ruteHusk.has(k)){if(ruteHusk.size>8)ruteHusk.clear();ruteHusk.set(k,dijkstra(k))}return ruteHusk.get(k)}
+function ruterFra(p){let k=knude(p);if(!ruteHusk.has(k)){if(ruteHusk.size>14)ruteHusk.clear();ruteHusk.set(k,dijkstra(k))}return ruteHusk.get(k)}
 /* Kun stationer, som man kan nå uden urimelige omveje, fx fordi banen fortsætter uden for kortet */
 const mulige=p=>{let{d}=ruterFra(p);return stationer().filter(q=>q!==p&&d[knude(q)]<Math.hypot(q.x-p.x,q.y-p.y)*2.4+6000)};
 const muligeVia=(a,b)=>{let A=ruterFra(a).d,B=ruterFra(b).d,m=A[knude(b)]*2.5+1e4;return stationer().filter(q=>q!==a&&q!==b&&A[knude(q)]+B[knude(q)]<m)};
@@ -272,20 +272,25 @@ const sporKm=p=>{let{X,Y}=skinnenet(),l=0;for(let j=1;j<p.length;j++)l+=Math.hyp
 /* Markerer alle spor inden for 60 m af en rute, så nabosporet ikke tæller som en anden rute */
 function tætPå(p){let{X,Y}=skinnenet(),G=new Map,c=v=>Math.floor(v/60),u=new Uint8Array(X.length);for(let i of p){let k=c(X[i])+','+c(Y[i]);(G.get(k)||G.set(k,[]).get(k)).push(i)}for(let i=0;i<X.length;i++)ud:for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let j of G.get(c(X[i])+a+','+(c(Y[i])+b))||[])if((X[i]-X[j])**2+(Y[i]-Y[j])**2<3600){u[i]=1;break ud}return u}
 /* Sigende via-navne: helst én station, som kun denne rute har, ellers to, der tilsammen skiller den fra de andre. Større byer foretrækkes */
-function viaNavn(i,P,U,a,b){let by=new Map(D.steder.filter(q=>q.t<3).map(q=>[q.n,q.t<2?100+q.r:q.r])),v=q=>by.get(q.n)||0,midt=q=>Math.min(Math.hypot(q.x-a.x,q.y-a.y),Math.hypot(q.x-b.x,q.y-b.y)),S=stationer().filter(q=>q!==a&&q!==b&&U[i][knude(q)]).sort((x,y)=>v(y)-v(x)||midt(y)-midt(x)),andre=U.filter((_,k)=>k!==i),en=S.find(q=>andre.every(u=>!u[knude(q)]));if(en)return en.n;
-let par=[...new Set(andre.map(u=>S.find(q=>!u[knude(q)])))];if(par.includes(undefined))return'';let{X,Y}=skinnenet(),nr=q=>{let b=1/0,n=0;P[i].forEach((k,j)=>{let d=Math.hypot(X[k]-q.x,Y[k]-q.y);if(d<b){b=d;n=j}});return n};return par.sort((x,y)=>nr(x)-nr(y)).map(q=>q.n).join(' og ')}
+const opremsning=l=>l.length>1?l.slice(0,-1).join(', ')+' og '+l.at(-1):l[0]||'';
+function viaNavn(i,P,U,a,b){let by=new Map(D.steder.filter(q=>q.t<3).map(q=>[q.n,q.t<2?100+q.r:q.r])),v=q=>by.get(q.n)||0,midt=q=>Math.min(Math.hypot(q.x-a.x,q.y-a.y),Math.hypot(q.x-b.x,q.y-b.y)),S=stationer().filter(q=>q!==a&&q!==b&&U[i][knude(q)]).sort((x,y)=>v(y)-v(x)||midt(y)-midt(x)),andre=U.filter((_,k)=>k!==i),en=S.find(q=>andre.every(u=>!u[knude(q)])),fælles=en&&S.find(q=>{let n=andre.filter(u=>u[knude(q)]).length;return n&&n<andre.length});if(en&&!fælles)return[en]; /* fælles: et knudepunkt, som nogle, men ikke alle, ruter har */
+let par=en?[en,fælles]:[...new Set(andre.map(u=>S.find(q=>!u[knude(q)])))];if(par.includes(undefined))return null;let{X,Y}=skinnenet(),nr=q=>{let b=1/0,n=0;P[i].forEach((k,j)=>{let d=Math.hypot(X[k]-q.x,Y[k]-q.y);if(d<b){b=d;n=j}});return n};return par.sort((x,y)=>nr(x)-nr(y))}
 /* Den korteste rute og op til to andre rimelige ruter */
 let forslagHusk={};
-function ruter(a,b,via){let k=[a.n,b.n,via?.n].join('|');if(forslagHusk.k===k)return forslagHusk.v;let v=[];
-if(via){let p=sporTil(ruterFra(a),via),q=sporTil(ruterFra(via),b);if(p&&q)v=[{via:via.n,p:[...p,...q.slice(1)]}]}
+const ordninger=l=>l.length<2?[l]:l.flatMap((x,i)=>ordninger(l.filter((_,j)=>j!==i)).map(o=>[x,...o]));
+function gennem(a,b,via){let bedst=1/0,o=null;for(let x of ordninger(via)){let l=[a,...x,b],w=0;for(let i=1;i<l.length;i++)w+=ruterFra(l[i-1]).d[knude(l[i])];if(w<bedst){bedst=w;o=x}}
+if(!o)return null;let l=[a,...o,b],p=[knude(a)];for(let i=1;i<l.length;i++)p.push(...sporTil(ruterFra(l[i-1]),l[i]).slice(1));return{via:opremsning(o.map(q=>q.n)),p}}
+function ruter(a,b,via=[]){let k=[a.n,b.n,...via.map(q=>q.n)].join('|');if(forslagHusk.k===k)return forslagHusk.v;let v=[];
+if(via.length){ /* den korteste rækkefølge af via-stationerne */
+let q=gennem(a,b,via);if(q)v=[q]}
 else{let p=sporTil(ruterFra(a),b);if(p&&p.length>1){let P=[p],U=[tætPå(p)],{X,Y}=skinnenet(),maks=sporKm(p)*1.9;while(P.length<3){let alle=U.length>1?U[0].map((x,k)=>x|U[1][k]):U[0],q=sporTil(dijkstra(knude(a),alle),b),ny=0;if(!q)break;for(let j=1;j<q.length;j++)if(!alle[q[j]])ny+=Math.hypot(X[q[j]]-X[q[j-1]],Y[q[j]]-Y[q[j-1]])/1000;if(ny<=5||sporKm(q)>=maks)break;P.push(q);U.push(tætPå(q))}
-while(P.length>1&&!viaNavn(P.length-1,P,U,a,b)){P.pop();U.pop()}v=P.map((p,i)=>({via:P.length>1?viaNavn(i,P,U,a,b):'',p}))}}
+while(P.length>1&&!viaNavn(P.length-1,P,U,a,b)){P.pop();U.pop()}v=P.length>1?P.map((p,i)=>gennem(a,b,viaNavn(i,P,U,a,b))||{via:'',p}):[{via:'',p}]}} /* forslag og eget valg giver samme rute */
 v.forEach(x=>x.km=+sporKm(x.p).toFixed(1));v.sort((x,y)=>x.km-y.km);forslagHusk={k,v};return v}
 function lavBane(a,b,x){let{X,Y}=skinnenet(),l=forenkl(x.p.flatMap(i=>[X[i],Y[i]]),3),ud=[];for(let j=0;j<l.length;j+=2)ud.push(PROJ.tilbage([l[j],l[j+1]]).map(v=>+v.toFixed(5)));return{fra:a.n,til:b.n,via:x.via,km:x.km,l:ud}}
 let baneRef=null,baneP=[];
 function banelinjer(){if(baneRef!==s.baner){baneRef=s.baner;baneP=s.baner.map(b=>{let xy=new Float64Array(b.l.flatMap(p=>PROJ.frem(p)));return{xy,fra:[0,xy.length/2]}})}return baneP}
 const banenavn=b=>b.fra+' – '+b.til+(b.via?' via '+b.via:''),baneEnder=()=>s.baner.flatMap(b=>[b.l[0],b.l.at(-1)]);
-const autoBane=()=>{let l=s.baner;if(!l.length)return'';if(l.length===1)return'Den markerede togstrækning er '+banenavn(l[0]);let ens=l.every(b=>b.fra===l[0].fra&&b.til===l[0].til&&b.via),t=ens?l[0].fra+' – '+l[0].til+' via '+l.map(b=>b.via).join(' og via '):l.map(banenavn).join(' og ');t='De markerede togstrækninger er '+t;return l.length>2||t.length>95?'De markerede togstrækninger'+(ens?' er '+l[0].fra+' – '+l[0].til:''):t};
+const autoBane=()=>{let l=s.baner;if(!l.length)return'';if(l.length===1)return'Den markerede togstrækning er '+banenavn(l[0]);let ens=l.every(b=>b.fra===l[0].fra&&b.til===l[0].til&&b.via),t=ens?l[0].fra+' – '+l[0].til+' via '+l.map(b=>b.via).join(l.some(b=>b.via.includes(' og '))?' samt via ':' og via '):l.map(banenavn).join(' og ');t='De markerede togstrækninger er '+t;return l.length>2||t.length>95?'De markerede togstrækninger'+(ens?' er '+l[0].fra+' – '+l[0].til:''):t};
 const autoNu=()=>s.road?autotekst(s.road):autoBane();
 const medAuto=f=>{let a=autoNu();f();if(!s.legend||s.legend===a)s.legend=autoNu()};
 const autotekst=r=>!r?'':r.t==='egen'?'Valgt strækning':'Den markerede vej er '+vejtekst(r);
@@ -397,20 +402,22 @@ if(miniAktiv()&&!harMarkør()){let t=mini(true);if(t!==vist.p.mini){paper.queryS
 let ramt=0;const senere=f=>{if(!ramt)ramt=requestAnimationFrame(()=>{ramt=0;f()})};
 
 function kommuneVed(x,y){for(let f of D.flader)if(f.k===4&&rammer(D.R.box,f.r,[x,y,x,y])){let ind=false,xy=D.R.xy;for(let r=f.r;r<f.r+f.n;r++)for(let a=D.R.fra[r],e=D.R.fra[r+1],j=a,k=e-1;j<e;k=j++){let yi=xy[2*j+1],yj=xy[2*k+1];if(yi>y!==yj>y&&x<(xy[2*k]-xy[2*j])*(y-yi)/(yj-yi)+xy[2*j])ind=!ind}if(ind)return f.w}return 0}
-let mode='',baneÅben=false,bv={fra:'',til:'',via:''};
+let mode='',baneÅben=false,bv={fra:'',til:'',via:[]};
+const VIA=['banevia','banevia2','banevia3','banevia4'];
 function banePanel(){let S=stationer(),bl=$('baneliste'),t=JSON.stringify(s.baner.map(b=>[banenavn(b),b.km]));$('banevis').hidden=S.length<2;$('banevis').setAttribute('aria-expanded',baneÅben);let næste=s.baner.length+1;$('banevis').textContent=baneÅben?'Skjul valg af tog':næste>1?'Tilføj togstrækning '+næste:'Vælg togstrækning';$('banevis').disabled=!baneÅben&&næste>6;$('banevalg').hidden=!baneÅben||S.length<2;
 let km=v=>v.toFixed(v<10?1:0).replace('.',',')+' km';
 if(bl.dataset.t!==t){bl.dataset.t=t;bl.replaceChildren(...s.baner.map((b,i)=>{let d=document.createElement('div'),a=document.createElement('span'),k=document.createElement('button');d.className='valgt';let nr=document.createElement('small');nr.textContent='Togstrækning '+(i+1);a.append(nr,banenavn(b)+' ('+km(b.km)+')');k.textContent='Fjern';k.setAttribute('aria-label','Fjern togstrækning '+(i+1));k.onclick=()=>{medAuto(()=>s.baner=s.baner.filter((_,j)=>j!==i));commit();sync()};d.append(a,k);return d}))}
 if($('banevalg').hidden)return;
 let fyld=(e,l,v,tom)=>{let k=tom+l.map(p=>p.n).join();if(e.dataset.k!==k){e.dataset.k=k;e.replaceChildren(new Option(tom,''),...l.map(p=>new Option(p.n,p.n)))}e.value=v},find=(l,n)=>l.find(p=>p.n===n);
-let a=find(S,bv.fra),T=a?mulige(a):[],b=find(T,bv.til),I=a&&b?muligeVia(a,b):[],v=find(I,bv.via);bv={fra:a?.n||'',til:b?.n||'',via:v?.n||''};
-fyld($('banefra'),S,bv.fra,'Vælg station');fyld($('banetil'),T,bv.til,a?'Vælg station':'Vælg først fra-station');$('banetil').disabled=!a;fyld($('banevia'),I,bv.via,'Ingen bestemt');$('banevia').disabled=!b;
+let a=find(S,bv.fra),T=a?mulige(a):[],b=find(T,bv.til),I=a&&b?muligeVia(a,b):[],v=[...new Set(bv.via)].map(n=>find(I,n)).filter(Boolean).slice(0,4);bv={fra:a?.n||'',til:b?.n||'',via:v.map(q=>q.n)};
+fyld($('banefra'),S,bv.fra,'Vælg station');fyld($('banetil'),T,bv.til,a?'Vælg station':'Vælg først fra-station');$('banetil').disabled=!a;VIA.forEach((id,i)=>{let e=$(id);fyld(e,I.filter(q=>q.n===bv.via[i]||!bv.via.includes(q.n)),bv.via[i]||'',i?'Ikke flere':'Ingen bestemt');e.disabled=!b;if(i)e.parentNode.hidden=!b||i>bv.via.length});
 let R=a&&b?ruter(a,b,v):[],har=x=>s.baner.some(q=>q.fra===a.n&&q.til===b.n&&q.via===x.via),box=$('baneruter');box.replaceChildren();
 if(R.length){let p=document.createElement('p');p.textContent=s.baner.length>=6?'Der kan højst være seks togstrækninger.':(R.length>1?'Der er '+['','','to','tre'][R.length]+' ruter. Du kan vise en eller flere. ':'')+(R.every(har)?'Vælg andre stationer for at tilføje togstrækning '+næste+'.':s.baner.length?'Bliver tilføjet som togstrækning '+næste+'.':'');if(p.textContent)box.append(p)}
 for(let x of R){let k=document.createElement('button'),h=har(x);k.textContent=(h?'✓ ':'')+(x.via?'Vis rute via '+x.via:'Vis strækningen')+' · '+km(x.km);k.disabled=h||s.baner.length>=6;k.onclick=()=>{medAuto(()=>s.baner=[...s.baner,lavBane(a,b,x)]);visAlt();commit();sync()};box.append(k)}
 if(a&&b&&!R.length){let p=document.createElement('p');p.textContent='Der er ingen sammenhængende skinner mellem stationerne i kortdata.';box.append(p)}}
 $('banevis').onclick=()=>{baneÅben=!baneÅben;oplys()};
-for(let[i,k]of[['banefra','fra'],['banetil','til'],['banevia','via']])$(i).onchange=e=>{bv[k]=e.target.value;if(k!=='via')bv.via='';oplys()};
+for(let[i,k]of[['banefra','fra'],['banetil','til']])$(i).onchange=e=>{bv[k]=e.target.value;oplys()};
+VIA.forEach((id,i)=>$(id).onchange=e=>{if(e.target.value)bv.via[i]=e.target.value;else bv.via.splice(i,1);oplys()});
 function liste(){let l=alleM(),vis=l.some(k=>k.m);$('mliste').hidden=!vis;$('mknap').hidden=!vis&&!s.road&&!s.baner.length;$('nym').hidden=!vis;$('nym').disabled=!s.m||l.length>=20;
 let navn=k=>k.tag||k.n||(k.m?k.m[1].toFixed(5)+', '+k.m[0].toFixed(5):'Klik på kortet for at placere den'),t=JSON.stringify([l.map(k=>[navn(k),k.icon,k.tegn]),s.nr]),ul=$('mliste').querySelector('ul');if(ul.dataset.t!==t){ul.dataset.t=t;
 ul.replaceChildren(...l.map((k,i)=>{let li=document.createElement('li'),a=document.createElement('button'),b=document.createElement('button');a.textContent=(k.icon==='Tegn'&&k.tegn?k.tegn+' · ':i+1+'. ')+navn(k);a.title='Vælg markøren for at ændre tekst og symbol';a.setAttribute('aria-pressed',i===s.nr);a.onclick=()=>{vælgM(i);commit();sync()};b.textContent='Fjern';b.setAttribute('aria-label','Fjern markør '+(i+1));b.onclick=()=>{fjernM(i);commit();sync()};li.append(a,b);return li}))}
@@ -449,7 +456,7 @@ if(!mode&&m==='egen'&&!s.points.length&&s.road?.t==='egen')vælgVej(null);commit
 $('trace').onclick=()=>skift('egen');$('pick').onclick=()=>skift('vej');
 $('fjernpunkt').onclick=()=>{s.points.pop();commit();show()};
 $('fjernvej').onclick=()=>{vælgVej(null);s.points=[];mode='';commit();sync()};
-$('reset').onclick=()=>{mode='';bv={fra:'',til:'',via:''};s=init();hentV();besked();commit();sync()};
+$('reset').onclick=()=>{mode='';bv={fra:'',til:'',via:[]};s=init();hentV();besked();commit();sync()};
 
 /* ---------- Søgning, offline og uden hensyn til store bogstaver og æ/ae, ø/oe/o, å/aa/a ---------- */
 const fold=t=>t.toLowerCase().replaceAll('æ','ae').replaceAll('ø','o').replaceAll('oe','o').replaceAll('å','a').replaceAll('aa','a').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -666,7 +673,7 @@ names:d.names!==false,borders:d.borders!==false});
 if(erIkon(d.icon))r.icon=d.icon;r.tegn=t('tegn',2);if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&&/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&&typeof o.n==='string'&&p(o.at))r.road={t:'vej',n:o.n,at:o.at};
 if(d.boks==='farve'){r.boks='farve';if(d.skrift==='sort')r.skrift='sort'}
-for(let e of(Array.isArray(d.baner)?d.baner:[d.bane]).slice(0,6))if(e&&typeof e.fra==='string'&&typeof e.til==='string'&&Array.isArray(e.l)){let l=e.l.filter(p).slice(0,6000);if(l.length>1)r.baner.push({fra:e.fra.slice(0,60),til:e.til.slice(0,60),via:typeof e.via==='string'?e.via.slice(0,60):'',km:Number.isFinite(e.km)?e.km:0,l})}
+for(let e of(Array.isArray(d.baner)?d.baner:[d.bane]).slice(0,6))if(e&&typeof e.fra==='string'&&typeof e.til==='string'&&Array.isArray(e.l)){let l=e.l.filter(p).slice(0,6000);if(l.length>1)r.baner.push({fra:e.fra.slice(0,60),til:e.til.slice(0,60),via:typeof e.via==='string'?e.via.slice(0,200):'',km:Number.isFinite(e.km)?e.km:0,l})}
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;
 let bk=b=>Array.isArray(b)&&b.length===2&&b.every(Number.isFinite)?b:[...B0];r.b=bk(d.b);r.n=t('n',90);
 if(Array.isArray(d.andre)){r.andre=d.andre.filter(k=>k&&p(k.m)).slice(0,19).map(k=>({m:k.m,tag:String(k.tag??'').slice(0,50),icon:erIkon(k.icon)?k.icon:'Punkt',b:bk(k.b),n:String(k.n??'').slice(0,90),tegn:String(k.tegn??'').slice(0,2)}));if(Number.isInteger(d.nr))r.nr=clamp(d.nr,0,r.andre.length)}
