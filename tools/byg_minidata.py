@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bygger konturerne til miniaturekortet og skriver dem ind i Kortvaerk-Sjaellandske.html.
+"""Bygger konturerne til miniaturekortet og skriver dem ind i index.html.
 
     python3 tools/byg_minidata.py sti/til/denmark-latest.osm.pbf sti/til/countries-10m.json
 

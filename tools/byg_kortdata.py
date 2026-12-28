@@ -4,7 +4,7 @@
     pip install osmium shapely pyproj numpy
     python3 tools/byg_kortdata.py sti/til/denmark-latest.osm.pbf
 
-Resultatet skrives direkte ind i Kortvaerk-Sjaellandske.html, og en dækningsrapport
+Resultatet skrives direkte ind i index.html, og en dækningsrapport
 skrives til tools/daekning.json. Selve appen afhænger ikke af scriptet.
 Uden filnavn forsøger scriptet at hente filen fra Geofabrik.
 """
