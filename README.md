@@ -1,4 +1,4 @@
-# Kortværk
+# Kort-værksted
 
 Webapp til kortgrafik for journalister, med rigtigt kort over Slagelse, Sorø, Næstved, Faxe og Vordingborg kommuner.
 

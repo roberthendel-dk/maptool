@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Udvælger, forenkler og pakker OpenStreetMap-data til KORTVÆRK.
+"""Udvælger, forenkler og pakker OpenStreetMap-data til Kort-værksted.
 
     pip install osmium shapely pyproj numpy
     python3 tools/byg_kortdata.py sti/til/denmark-latest.osm.pbf

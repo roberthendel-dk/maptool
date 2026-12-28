@@ -1,4 +1,4 @@
-"""KORTVÆRKs kompakte kortformat (KV1): læs, skriv og find data i HTML-filen.
+"""Kort-værksteds kompakte kortformat (KV1): læs, skriv og find data i HTML-filen.
 
 Formatet er gzip af en række strømme: antal strømme, og for hver strøm længde + bytes.
 Alle tal er varints (7 bit pr. byte); tal med fortegn er zigzag-kodet.
