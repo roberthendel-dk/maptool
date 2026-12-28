@@ -1,0 +1,73 @@
+# KORTVÆRK
+
+Webapp til kortgrafik for journalister. Hele appen er én fil, `Kortvaerk-Sjaellandske.html`, som åbnes i en browser og virker offline. Kortet viser de rigtige veje i Slagelse, Sorø, Næstved, Faxe og Vordingborg kommuner.
+
+## Sådan bruges den
+1. Søg efter en vej, et vejnummer eller en by, eller zoom og træk i kortet.
+2. Vælg "Klik på vej" eller "Tegn strækning" for at fremhæve. Et almindeligt klik på kortet placerer markøren.
+3. Skriv overskrift, forklaring og markørtekst. Tekstboks, markør og vejnavne kan trækkes.
+4. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
+
+Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kortet i fokus: piletaster, + og −, og Enter for en markør i midten.
+
+## Filer
+| Fil | Indhold |
+|---|---|
+| `Kortvaerk-Sjaellandske.html` | Appen med indbyggede kortdata |
+| `Sjaellandske-embed.txt` | Eksempel på statisk embed-kode uden JavaScript |
+| `Sjaellandske-embed-redigerbar.txt` | Eksempel på redigerbar iframe |
+| `Sjaellandske.svg` | Samme eksempel som SVG |
+| `tools/byg_kortdata.py` | Udvælger, forenkler og pakker kortdata |
+| `tools/kortformat.py` | Beskriver kortformatet og pakker det ud som GeoJSON |
+| `tools/tjek_praecision.py`, `tools/daekning.json` | Præcisionstest og dækningsrapport |
+| `tests/test.js` | Browsertest |
+
+## Datakilder og licens
+| Data | Kilde | Version | Licens |
+|---|---|---|---|
+| Veje, navne, numre, jernbaner, skov, søer, bebyggelse, kyst, steder og kommunegrænser | OpenStreetMap via Geofabrik, `denmark-261227.osm.pbf` | Data fra 27.12.2026, hentet 28.12.2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+
+**Krævet kildetekst:** "© OpenStreetMap-bidragydere". Den står på kortet og i alle eksporter og må ikke fjernes. Se også https://www.openstreetmap.org/copyright.
+
+**Den bearbejdede database** er også under ODbL. Den ligger i HTML-filen i feltet `kortdata`, og metoden er `tools/byg_kortdata.py`. `python3 tools/kortformat.py kort.geojson` pakker databasen ud. Når kort offentliggøres, skal databasen kunne fås af andre. Det er opfyldt, så længe dette repo er offentligt. Bliver det privat, skal HTML-filen eller GeoJSON-filen udleveres til den, der beder om den.
+
+**Kommunegrænser.** Opgaven bad om DAGI, men Dataforsyningen kunne ikke nås, da kortet blev bygget. Derfor bruges grænserne i OpenStreetMap. De er kontrolleret mod en forenklet DAGI-kopi fra R-pakken `dagirlite` (2021): Arealerne afviger højst 0,1 %. Grænserne afviger typisk ca. 2 m (median) og højst 94 m, hvor en del skyldes, at kopien er forenklet. DAGI-kopien er ikke med i appen.
+
+## Projektion
+Lokal transversal Mercator (GRS80, midtermeridian 11,75° Ø, 55,2° N, målestok 1). Nord er op midt på kortet, og drejningen er under 0,8 grader i yderkanten. Største målestoksfejl er 0,003 %. Den er defineret ét sted i appen (`PROJ`) og ét sted i scripts (`kortformat.py`).
+
+## Udvalg og forenkling
+- I de fem kommuner: alle offentlige veje samt private veje, markveje og stier med navn. 5 km uden for: kyst og større veje. Længere ude: kyst og de største veje.
+- Udeladt: indkørsler og parkeringsveje samt private veje, markveje og stier uden navn. En navngiven indkørsel beholdes kun, hvis vejnavnet ellers ville mangle.
+- Forenkling: veje 0,8 m, kyst 2,5 m, søer 3 m, kommunegrænser 3 m, skov 4 m og bebyggelse 6 m. Koordinater er afrundet til 0,5 m. Vejkryds bevares, så veje altid mødes.
+- Samme vejnavn regnes som to veje, når der er over 150 m imellem.
+
+| Kommune | Vejstykker i kilden | Medtaget | Km i kilden | Km udvalgt | Km i appen |
+|---|---|---|---|---|---|
+| Slagelse | 20.525 | 5.127 | 3.197 | 1.606 | 1.606 |
+| Sorø | 8.863 | 2.112 | 1.469 | 768 | 768 |
+| Næstved | 20.331 | 5.247 | 3.365 | 1.730 | 1.730 |
+| Faxe | 10.813 | 2.455 | 1.857 | 960 | 960 |
+| Vordingborg | 18.454 | 4.293 | 3.093 | 1.461 | 1.461 |
+
+Næsten hele forskellen er stier, mark- og skovveje og adgangsveje uden navn. Fordelingen står i `tools/daekning.json`.
+
+## Præcision
+- 14 adresser på fredede bygninger, mindst to i hver kommune, er sammenlignet med koordinater fra Wikipedias lister over fredede bygninger. Største afvigelse er 41 m (Storegade 48, Stege). 12 af 14 ligger inden for 1 m. Kilderne kan begge bygge på det offentlige adresseregister og er derfor måske ikke helt uafhængige.
+- Kildens 155.725 vejpunkter i kommunerne ligger i median 0,1 m fra vejene i appen, og 99 % ligger inden for 0,8 m. To punkter på en privat vej uden navn er udeladt.
+
+## Opdatér kortdata
+```
+pip install osmium shapely pyproj numpy
+python3 tools/byg_kortdata.py sti/til/denmark-latest.osm.pbf
+node tools/lav_eksempler.js
+node tests/test.js
+```
+Hent filen fra https://download.geofabrik.de/europe/denmark.html (ca. 480 MB). Scriptet skriver de nye data direkte ind i HTML-filen. Rådata skal ikke i git. Uden filnavn henter scriptet selv filen.
+
+## Begrænsninger
+- Kræver en browser fra 2023 eller nyere (`DecompressionStream`). Statiske embed-koder har ikke det krav.
+- Ren SVG kræver et HTML-felt, der tillader SVG. Iframe kræver, at CMS'et tillader `srcdoc`, og den redigerbare også scripts. Det er ikke afprøvet i Sjællandskes CMS.
+- Redigerbar kode fylder 10-150 kB tæt på og op til ca. 800 kB for store områder. Den kan kun flyttes inden for det medsendte udsnit, og de mindste veje kan være udeladt.
+- På en telefon er vejnavnene i et indlejret kort små, fordi hele grafikken skaleres ned.
+- PDF bruger standardskriften Helvetica uden at indlejre den og kan ikke vise emoji.
