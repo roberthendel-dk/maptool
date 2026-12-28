@@ -59,7 +59,7 @@ Udsnittene er lister over kommuner ét sted i koden (`SYDVEST`, `SYDSJ`, `REGSJ`
 | Danmark i miniaturekortet (98 kommuner) | OpenStreetMap, samme fil | 27.12.2026 | ODbL 1.0 |
 | Nabolande i miniaturekortet | Natural Earth 1:10 mio. 4.1.0, npm-pakken `world-atlas` 2.0.2 | Hentet 28.12.2026 | Public domain, ingen krav om kilde |
 
-**Krævet kildetekst:** "© OpenStreetMap-bidragydere". Den står på kortet og i alle eksporter og må ikke fjernes. Se også https://www.openstreetmap.org/copyright.
+**Krævet kildetekst:** "© OpenStreetMap-bidragydere". Den står på kortet og i alle eksporter og må ikke fjernes. Skriften er lille på computer og bliver automatisk større på små skærme, så den kan læses. Teksten til højre er redaktionens egen kredit. Den kan ændres i feltet "Kredit nederst til højre" eller slås fra ved at tømme feltet. Se også https://www.openstreetmap.org/copyright.
 
 **Den bearbejdede database** er også under ODbL. Den ligger i HTML-filen i feltet `kortdata`, og metoden er `tools/byg_kortdata.py`. `python3 tools/kortformat.py kort.geojson` pakker databasen ud. Når kort offentliggøres, skal databasen kunne fås af andre. Det er opfyldt, så længe dette repo er offentligt. Bliver det privat, skal HTML-filen eller GeoJSON-filen udleveres til den, der beder om den.
 

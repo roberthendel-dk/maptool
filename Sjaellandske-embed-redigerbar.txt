@@ -18,6 +18,7 @@
 &lt;label&gt;&lt;input data-s=&quot;borders&quot; type=&quot;checkbox&quot;&gt; Vis kommunegrænser&lt;/label&gt;
 
 &lt;label&gt;Forbehold&lt;input data-s=&quot;note&quot; maxlength=&quot;80&quot; placeholder=&quot;Fx: Placeringen er omtrentlig&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Kredit nederst til højre&lt;input data-s=&quot;kredit&quot; maxlength=&quot;40&quot; placeholder=&quot;Tomt felt: vises ikke&quot;&gt;&lt;/label&gt;
 &lt;section id=&quot;minidel&quot; hidden=&quot;&quot;&gt;&lt;hr&gt;&lt;b&gt;Miniaturekort&lt;/b&gt;&lt;p&gt;Et lille oversigtskort, der viser, hvor hovedkortet ligger.&lt;/p&gt;
 &lt;label&gt;&lt;input data-m=&quot;on&quot; type=&quot;checkbox&quot;&gt; Vis miniaturekort&lt;/label&gt;
 &lt;div id=&quot;minivalg&quot; hidden=&quot;&quot;&gt;&lt;div id=&quot;minimsg&quot; role=&quot;status&quot; hidden=&quot;&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;button id=&quot;miniskift&quot; hidden=&quot;&quot;&gt;&lt;/button&gt;&lt;/div&gt;
@@ -163,8 +164,8 @@ return(q.mobil?'&lt;style&gt;@media(max-width:480px){.kv-mini-skjul{display:none
 const baandHøjre=()=&gt;!!miniRude&amp;&amp;miniRude.x&lt;320&amp;&amp;miniRude.y+miniRude.h&gt;H-78;
 
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
-const init=()=&gt;({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),n:'',andre:[],nr:0});
-let s=/*STATE*/{&quot;v&quot;:2,&quot;title&quot;:&quot;Eksempel: Algade i Vordingborg&quot;,&quot;legend&quot;:&quot;Den markerede vej er Algade&quot;,&quot;tag&quot;:&quot;Tekst ved markøren&quot;,&quot;icon&quot;:&quot;Punkt&quot;,&quot;color&quot;:&quot;#f58b1b&quot;,&quot;names&quot;:true,&quot;borders&quot;:true,&quot;note&quot;:&quot;Eksempel på kortgrafik&quot;,&quot;road&quot;:{&quot;t&quot;:&quot;vej&quot;,&quot;n&quot;:&quot;Algade&quot;,&quot;at&quot;:[11.908105,55.009024]},&quot;points&quot;:[],&quot;m&quot;:[11.908105,55.009024],&quot;b&quot;:[40,-70],&quot;labels&quot;:[],&quot;view&quot;:{&quot;c&quot;:[11.909026,55.009789],&quot;u&quot;:1.1023},&quot;mini&quot;:{&quot;on&quot;:true,&quot;omr&quot;:&quot;sjael&quot;,&quot;plads&quot;:&quot;oh&quot;,&quot;pos&quot;:[1,0],&quot;str&quot;:&quot;mellem&quot;,&quot;pct&quot;:26,&quot;mark&quot;:&quot;cirkel&quot;,&quot;mst&quot;:13,&quot;ramme&quot;:true,&quot;navne&quot;:false,&quot;kom&quot;:false,&quot;mobil&quot;:false,&quot;selv&quot;:null,&quot;valgte&quot;:[]},&quot;n&quot;:&quot;&quot;,&quot;andre&quot;:[],&quot;nr&quot;:0}/*SLUT*/;
+const init=()=&gt;({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:'Kortværk',n:'',andre:[],nr:0});
+let s=/*STATE*/{&quot;v&quot;:2,&quot;title&quot;:&quot;Eksempel: Algade i Vordingborg&quot;,&quot;legend&quot;:&quot;Den markerede vej er Algade&quot;,&quot;tag&quot;:&quot;Tekst ved markøren&quot;,&quot;icon&quot;:&quot;Punkt&quot;,&quot;color&quot;:&quot;#f58b1b&quot;,&quot;names&quot;:true,&quot;borders&quot;:true,&quot;note&quot;:&quot;Eksempel på kortgrafik&quot;,&quot;road&quot;:{&quot;t&quot;:&quot;vej&quot;,&quot;n&quot;:&quot;Algade&quot;,&quot;at&quot;:[11.908105,55.009024]},&quot;points&quot;:[],&quot;m&quot;:[11.908105,55.009024],&quot;b&quot;:[40,-70],&quot;labels&quot;:[],&quot;view&quot;:{&quot;c&quot;:[11.909026,55.009789],&quot;u&quot;:1.1023},&quot;mini&quot;:{&quot;on&quot;:true,&quot;omr&quot;:&quot;sjael&quot;,&quot;plads&quot;:&quot;oh&quot;,&quot;pos&quot;:[1,0],&quot;str&quot;:&quot;mellem&quot;,&quot;pct&quot;:26,&quot;mark&quot;:&quot;cirkel&quot;,&quot;mst&quot;:13,&quot;ramme&quot;:true,&quot;navne&quot;:false,&quot;kom&quot;:false,&quot;mobil&quot;:false,&quot;selv&quot;:null,&quot;valgte&quot;:[]},&quot;kredit&quot;:&quot;Kortværk&quot;,&quot;n&quot;:&quot;&quot;,&quot;andre&quot;:[],&quot;nr&quot;:0}/*SLUT*/;
 /* Flere markører: s.m, s.tag, s.icon, s.b og s.n hører til den valgte markør. De øvrige ligger i s.andre, og s.nr er den valgtes plads i rækken */
 const MF=['m','tag','icon','b','n'],B0=[40,-70],uddrag=o=&gt;Object.fromEntries(MF.map(k=&gt;[k,o[k]]));
 const alleM=()=&gt;{let l=s.andre.map(uddrag);l.splice(s.nr,0,uddrag(s));return l},synlige=()=&gt;alleM().map((k,i)=&gt;({...k,i})).filter(k=&gt;k.m&amp;&amp;k.icon!=='Ingen');
@@ -301,9 +302,10 @@ return out}
 function dele(edit){
 let y=34,top='';if(s.title){top+=txt(34,y+48,s.title,59,750);y+=76}if(s.legend){top+=txt(36,y+31,s.legend,31,400,'#363330');y+=53}topY=y;
 let b=topY+H,bund='';if(s.note){bund+=txt(35,b+44,s.note,28,500,'#363330');b+=42}
-bund+=txt(35,b+50,KILDE,35,500,'#363330')+txt(1374,b+50,'Kortværk',30,500,'#363330','text-anchor=&quot;end&quot;');
+/* Lille skrift på computer. På små skærme skaleres hele grafikken ned, og så skal kilden have større skrift for at kunne læses */
+bund+='&lt;style&gt;@media(max-width:800px){.kv-kilde{font-size:26px}}@media(max-width:480px){.kv-kilde{font-size:34px}}&lt;/style&gt;'+txt(35,b+34,KILDE,18,400,'#5f5852','class=&quot;kv-kilde&quot;')+(s.kredit.trim()?txt(1374,b+34,s.kredit.trim(),18,400,'#5f5852','text-anchor=&quot;end&quot; class=&quot;kv-kilde&quot;',600):'');
 let m=edit?M:0,c=edit?[-W*m,-H*m,W*(1+m),H*(1+m)]:[0,0,W,H];
-return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+76}}
+return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+50}}
 const alt=()=&gt;['Kort',s.title,s.legend,...synlige().map(k=&gt;k.tag),s.note,KILDE].filter(Boolean).join('. ');
 function saml(p,edit){let g=(n,t)=&gt;edit?'&lt;g data-l=&quot;'+n+'&quot;&gt;'+t+'&lt;/g&gt;':t,w=1+2*M,pc=v=&gt;(100*v).toFixed(4)+'%';
 return '&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;100%&quot; viewBox=&quot;0 0 1408 '+p.h+'&quot; style=&quot;display:block;width:100%;height:auto&quot; font-family=&quot;sans-serif&quot; role=&quot;img&quot; aria-label=&quot;'+esc(alt())+'&quot;&gt;&lt;rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;#fcf9f4&quot;/&gt;'+g('top',p.top)+(edit?'':'&lt;svg x=&quot;34&quot; y=&quot;'+topY+'&quot; width=&quot;1340&quot; height=&quot;1070&quot; viewBox=&quot;0 0 1340 1070&quot; overflow=&quot;hidden&quot;&gt;'+p.geo+p.over+p.mini+'&lt;/svg&gt;')+g('bund',p.bund)+'&lt;/svg&gt;'
@@ -574,7 +576,7 @@ document.querySelectorAll('[data-gem]').forEach(b=&gt;{b.disabled=true;b.onclick
 function tjek(d){
 let p=x=&gt;Array.isArray(x)&amp;&amp;x.length===2&amp;&amp;x.every(Number.isFinite)&amp;&amp;x[0]&gt;9&amp;&amp;x[0]&lt;16&amp;&amp;x[1]&gt;54&amp;&amp;x[1]&lt;59,r=init(),t=(k,n)=&gt;typeof d[k]==='string'?d[k].slice(0,n):'';
 if(d.v!==2)return Array.isArray(d.labels)&amp;&amp;typeof d.road==='string'?'Projektet er fra den gamle udgave med det opdigtede kort og kan ikke overføres til det rigtige kort. Start et nyt kort i stedet.':'Filen er ikke et Kortværk-projekt, eller den er fra en nyere udgave.';
-Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:t('note',80),names:d.names!==false,borders:d.borders!==false});
+Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:t('note',80),kredit:typeof d.kredit==='string'?d.kredit.slice(0,40):r.kredit,names:d.names!==false,borders:d.borders!==false});
 if(d.icon==='Ingen'||Object.hasOwn(IKON,d.icon))r.icon=d.icon;if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&amp;&amp;/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&amp;&amp;typeof o.n==='string'&amp;&amp;p(o.at))r.road={t:'vej',n:o.n,at:o.at};
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;

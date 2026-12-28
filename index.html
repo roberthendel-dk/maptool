@@ -18,6 +18,7 @@
 <label><input data-s="borders" type="checkbox"> Vis kommunegrænser</label>
 
 <label>Forbehold<input data-s="note" maxlength="80" placeholder="Fx: Placeringen er omtrentlig"></label>
+<label>Kredit nederst til højre<input data-s="kredit" maxlength="40" placeholder="Tomt felt: vises ikke"></label>
 <section id="minidel" hidden><hr><b>Miniaturekort</b><p>Et lille oversigtskort, der viser, hvor hovedkortet ligger.</p>
 <label><input data-m="on" type="checkbox"> Vis miniaturekort</label>
 <div id="minivalg" hidden><div id="minimsg" role="status" hidden><span></span><button id="miniskift" hidden></button></div>
@@ -163,7 +164,7 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
-const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),n:'',andre:[],nr:0});
+const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:'Kortværk',n:'',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
 /* Flere markører: s.m, s.tag, s.icon, s.b og s.n hører til den valgte markør. De øvrige ligger i s.andre, og s.nr er den valgtes plads i rækken */
 const MF=['m','tag','icon','b','n'],B0=[40,-70],uddrag=o=>Object.fromEntries(MF.map(k=>[k,o[k]]));
@@ -301,9 +302,10 @@ return out}
 function dele(edit){
 let y=34,top='';if(s.title){top+=txt(34,y+48,s.title,59,750);y+=76}if(s.legend){top+=txt(36,y+31,s.legend,31,400,'#363330');y+=53}topY=y;
 let b=topY+H,bund='';if(s.note){bund+=txt(35,b+44,s.note,28,500,'#363330');b+=42}
-bund+=txt(35,b+50,KILDE,35,500,'#363330')+txt(1374,b+50,'Kortværk',30,500,'#363330','text-anchor="end"');
+/* Lille skrift på computer. På små skærme skaleres hele grafikken ned, og så skal kilden have større skrift for at kunne læses */
+bund+='<style>@media(max-width:800px){.kv-kilde{font-size:26px}}@media(max-width:480px){.kv-kilde{font-size:34px}}</style>'+txt(35,b+34,KILDE,18,400,'#5f5852','class="kv-kilde"')+(s.kredit.trim()?txt(1374,b+34,s.kredit.trim(),18,400,'#5f5852','text-anchor="end" class="kv-kilde"',600):'');
 let m=edit?M:0,c=edit?[-W*m,-H*m,W*(1+m),H*(1+m)]:[0,0,W,H];
-return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+76}}
+return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+50}}
 const alt=()=>['Kort',s.title,s.legend,...synlige().map(k=>k.tag),s.note,KILDE].filter(Boolean).join('. ');
 function saml(p,edit){let g=(n,t)=>edit?'<g data-l="'+n+'">'+t+'</g>':t,w=1+2*M,pc=v=>(100*v).toFixed(4)+'%';
 return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1408 '+p.h+'" style="display:block;width:100%;height:auto" font-family="sans-serif" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="#fcf9f4"/>'+g('top',p.top)+(edit?'':'<svg x="34" y="'+topY+'" width="1340" height="1070" viewBox="0 0 1340 1070" overflow="hidden">'+p.geo+p.over+p.mini+'</svg>')+g('bund',p.bund)+'</svg>'
@@ -574,7 +576,7 @@ document.querySelectorAll('[data-gem]').forEach(b=>{b.disabled=true;b.onclick=as
 function tjek(d){
 let p=x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)&&x[0]>9&&x[0]<16&&x[1]>54&&x[1]<59,r=init(),t=(k,n)=>typeof d[k]==='string'?d[k].slice(0,n):'';
 if(d.v!==2)return Array.isArray(d.labels)&&typeof d.road==='string'?'Projektet er fra den gamle udgave med det opdigtede kort og kan ikke overføres til det rigtige kort. Start et nyt kort i stedet.':'Filen er ikke et Kortværk-projekt, eller den er fra en nyere udgave.';
-Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:t('note',80),names:d.names!==false,borders:d.borders!==false});
+Object.assign(r,{title:t('title',64),legend:t('legend',95),tag:t('tag',50),note:t('note',80),kredit:typeof d.kredit==='string'?d.kredit.slice(0,40):r.kredit,names:d.names!==false,borders:d.borders!==false});
 if(d.icon==='Ingen'||Object.hasOwn(IKON,d.icon))r.icon=d.icon;if(['#f58b1b','#0064af','#007365','#7745b4'].includes(d.color))r.color=d.color;
 let o=d.road;if(o?.t==='egen')r.road={t:'egen'};else if(o?.t==='nr'&&/^E?\d{1,4}$/.test(o.n))r.road={t:'nr',n:o.n};else if(o?.t==='vej'&&typeof o.n==='string'&&p(o.at))r.road={t:'vej',n:o.n,at:o.at};
 if(Array.isArray(d.points))r.points=d.points.filter(p).slice(0,2000);if(p(d.m))r.m=d.m;
