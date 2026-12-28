@@ -29,7 +29,7 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 
 **Krævet kildetekst:** "© OpenStreetMap-bidragydere". Den står på kortet og i alle eksporter og må ikke fjernes. Se også https://www.openstreetmap.org/copyright.
 
-**Den bearbejdede database** er også under ODbL. Den ligger i HTML-filen i feltet `kortdata`, og metoden er `tools/byg_kortdata.py`. `python3 tools/kortformat.py kort.geojson` pakker databasen ud. Når kort offentliggøres, skal databasen kunne fås af andre: Gør repoet offentligt, eller udlever HTML-filen eller GeoJSON-filen til den, der beder om den.
+**Den bearbejdede database** er også under ODbL. Den ligger i HTML-filen i feltet `kortdata`, og metoden er `tools/byg_kortdata.py`. `python3 tools/kortformat.py kort.geojson` pakker databasen ud. Når kort offentliggøres, skal databasen kunne fås af andre. Det er opfyldt, så længe dette repo er offentligt. Bliver det privat, skal HTML-filen eller GeoJSON-filen udleveres til den, der beder om den.
 
 **Kommunegrænser.** Opgaven bad om DAGI, men Dataforsyningen kunne ikke nås, da kortet blev bygget. Derfor bruges grænserne i OpenStreetMap. De er kontrolleret mod en forenklet DAGI-kopi fra R-pakken `dagirlite` (2021): Arealerne afviger højst 0,1 %. Grænserne afviger typisk ca. 2 m (median) og højst 94 m, hvor en del skyldes, at kopien er forenklet. DAGI-kopien er ikke med i appen.
 
