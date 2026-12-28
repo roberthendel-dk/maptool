@@ -3,14 +3,14 @@
 Formatet er gzip af en række strømme: antal strømme, og for hver strøm længde + bytes.
 Alle tal er varints (7 bit pr. byte); tal med fortegn er zigzag-kodet.
 Koordinater er heltal a meta["e"] meter i projektionen nedenfor, forskudt med meta["o"], og delta-kodet.
-JavaScript-udgaven af samme format ligger i Kortvaerk-Sjaellandske.html (afkod/indkod).
+JavaScript-udgaven af samme format ligger i index.html (afkod/indkod).
 
 Kør "python3 tools/kortformat.py ud.geojson" for at pakke databasen i HTML-filen ud som GeoJSON.
 """
 import base64, gzip, json, re, sys
 from pathlib import Path
 
-HTML = Path(__file__).resolve().parent.parent / "Kortvaerk-Sjaellandske.html"
+HTML = Path(__file__).resolve().parent.parent / "index.html"
 # Lokal transversal Mercator midt i området: nord er op, og målestoksfejlen er under 0,01 %.
 PROJ = "+proj=tmerc +lat_0=55.2 +lon_0=11.75 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m"
 STROEMME = ["meta", "navne", "gruppe", "sted", "linje", "lx", "ly", "flade", "fx", "fy"]

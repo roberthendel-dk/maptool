@@ -1,6 +1,6 @@
 // Test af fase 1 i en rigtig browser.  Kør: npm i playwright && node tests/test.js [mappe til skærmbilleder]
 const path=require('path'),fs=require('fs');let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
-const {chromium}=pw,UD=process.argv[2]||path.join(require('os').tmpdir(),'kortvaerk-test'),APP='file://'+path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html');
+const {chromium}=pw,UD=process.argv[2]||path.join(require('os').tmpdir(),'kortvaerk-test'),APP='file://'+path.resolve(__dirname,'../index.html');
 fs.mkdirSync(UD,{recursive:true});const MINI=!!process.env.MINI;let ok=0,fejl=[];const t=(n,v,x='')=>{v?ok++:fejl.push(n);console.log((v?'  ok   ':'  FEJL ')+n+(x!==''?'  ['+x+']':''))},f=n=>path.join(UD,n);
 // Uafhængige koordinater: fredede bygninger (en.wikipedia.org, Listed buildings in ... Municipality). Punktet er bygningen, ikke vejen.
 const STEDER={Slagelse:[['Rosengade',55.4036056,11.35389],['Algade',55.3281861,11.1398111],['Algade',55.253883,11.292839],['Havnevej',55.2540889,11.2921361]],
@@ -18,7 +18,7 @@ const traek=async(p,a,b)=>{let q=await p.evaluate(v=>{let r=paper.getBoundingCli
 
 console.log('\nStart');let t0=Date.now(),p=await ny();await klar(p);t('indlæses på under 2 s',Date.now()-t0<2000,Date.now()-t0+' ms');
 let s0=await S(p);t('starter uden fremhævning, markør og tekster',!s0.road&&!s0.m&&!s0.title&&!s0.legend&&!s0.tag&&!s0.note);
-let kode=fs.readFileSync(path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html'),'utf8').replace(/(id="(?:kortdata|minidata|adresser)"[^>]*>)[^<]*/g,'$1');
+let kode=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace(/(id="(?:kortdata|minidata|adresser)"[^>]*>)[^<]*/g,'$1');
 t('alt fiktivt er fjernet',!/fiktiv|fjordby|demo|brogade lukker|landscape|minor=/i.test(kode));t('ingen eksterne adresser i koden',!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(kode));
 await p.screenshot({path:f('start.png')});const tænd=async()=>{if(MINI){await p.check('[data-m=on]');await p.waitForTimeout(520)}};let ren0=s0;await tænd();s0=await S(p);
 

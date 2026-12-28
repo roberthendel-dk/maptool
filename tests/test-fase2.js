@@ -1,6 +1,6 @@
 // Test af miniaturekortet i en rigtig browser.  Kør: node tests/test-fase2.js [mappe til skærmbilleder]
 const path=require('path'),fs=require('fs');let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
-const UD=process.argv[2]||path.join(require('os').tmpdir(),'kortvaerk-test2'),APP='file://'+path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html');fs.mkdirSync(UD,{recursive:true});
+const UD=process.argv[2]||path.join(require('os').tmpdir(),'kortvaerk-test2'),APP='file://'+path.resolve(__dirname,'../index.html');fs.mkdirSync(UD,{recursive:true});
 let ok=0,fejl=[];const f=n=>path.join(UD,n),t=(n,v,x='')=>{v?ok++:fejl.push(n);console.log((v?'  ok   ':'  FEJL ')+n+(x!==''?'  ['+x+']':''))};
 (async()=>{const b=await pw.chromium.launch(),net=[],js=[];
 const ny=async(o={},url=APP)=>{let c=await b.newContext({viewport:{width:1280,height:1000},offline:true,acceptDownloads:true,...o}),p=await c.newPage();p.on('pageerror',e=>js.push(e.message));p.on('console',m=>m.type()==='error'&&js.push(m.text()));p.on('request',r=>/^(file|blob|data|about):/.test(r.url())||net.push(r.url()));await p.goto(url);return p},klar=p=>p.waitForSelector('html[data-klar]');

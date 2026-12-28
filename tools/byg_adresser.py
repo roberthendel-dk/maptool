@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pakker husnumre fra OpenStreetMap og skriver dem ind i Kortvaerk-Sjaellandske.html.
+"""Pakker husnumre fra OpenStreetMap og skriver dem ind i index.html.
 
     python3 tools/byg_adresser.py sti/til/denmark-latest.osm.pbf
 
