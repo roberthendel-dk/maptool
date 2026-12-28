@@ -10,6 +10,16 @@ Webapp til kortgrafik for journalister. Hele appen er én fil, `Kortvaerk-Sjaell
 
 Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kortet i fokus: piletaster, + og −, og Enter for en markør i midten.
 
+## Miniaturekort
+Slå "Vis miniaturekort" til for at vise et lille oversigtskort oven på hovedkortet. Vælg udsnit, placering, størrelse og markør, eller træk det på plads. Markøren følger hændelsesmarkøren, eller midten af hovedkortet, hvis der ingen markør er. "Vis mobiludgave" viser grafikken, som den ser ud på en telefon.
+
+Udsnittene er lister over kommuner ét sted i koden (`SYDSJ`, `REGSJ`, `SJAELOE`):
+- **Sydsjælland:** Næstved, Vordingborg, Faxe og Stevns.
+- **Region Sjælland:** De 17 kommuner, som regionen bestod af til og med 2026. Listen er uafhængig af den nye Region Østdanmark.
+- **Sjælland og øerne:** De 17 kommuner plus hovedstadsområdet uden Bornholm, i alt 45.
+
+"Skjul på små skærme" bruger ren CSS og skjuler miniaturekortet ved 480 pixel og derunder. I en iframe måles iframens bredde, ellers sidens bredde. Fjerner CMS'et `<style>`, bliver miniaturekortet vist på alle skærme.
+
 ## Filer
 | Fil | Indhold |
 |---|---|
@@ -18,14 +28,17 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 | `Sjaellandske-embed-redigerbar.txt` | Eksempel på redigerbar iframe |
 | `Sjaellandske.svg` | Samme eksempel som SVG |
 | `tools/byg_kortdata.py` | Udvælger, forenkler og pakker kortdata |
+| `tools/byg_minidata.py` | Bygger konturerne til miniaturekortet |
 | `tools/kortformat.py` | Beskriver kortformatet og pakker det ud som GeoJSON |
 | `tools/tjek_praecision.py`, `tools/daekning.json` | Præcisionstest og dækningsrapport |
-| `tests/test.js` | Browsertest |
+| `tests/test.js`, `tests/test-fase2.js` | Browsertest af hovedkort og miniaturekort |
 
 ## Datakilder og licens
 | Data | Kilde | Version | Licens |
 |---|---|---|---|
 | Veje, navne, numre, jernbaner, skov, søer, bebyggelse, kyst, steder og kommunegrænser | OpenStreetMap via Geofabrik, `denmark-261227.osm.pbf` | Data fra 27.12.2026, hentet 28.12.2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Danmark i miniaturekortet (98 kommuner) | OpenStreetMap, samme fil | 27.12.2026 | ODbL 1.0 |
+| Nabolande i miniaturekortet | Natural Earth 1:10 mio. 4.1.0, npm-pakken `world-atlas` 2.0.2 | Hentet 28.12.2026 | Public domain, ingen krav om kilde |
 
 **Krævet kildetekst:** "© OpenStreetMap-bidragydere". Den står på kortet og i alle eksporter og må ikke fjernes. Se også https://www.openstreetmap.org/copyright.
 
@@ -39,7 +52,7 @@ Lokal transversal Mercator (GRS80, midtermeridian 11,75° Ø, 55,2° N, målesto
 ## Udvalg og forenkling
 - I de fem kommuner: alle offentlige veje samt private veje, markveje og stier med navn. 5 km uden for: kyst og større veje. Længere ude: kyst og de største veje.
 - Udeladt: indkørsler og parkeringsveje samt private veje, markveje og stier uden navn. En navngiven indkørsel beholdes kun, hvis vejnavnet ellers ville mangle.
-- Forenkling: veje 0,8 m, kyst 2,5 m, søer 3 m, kommunegrænser 3 m, skov 4 m og bebyggelse 6 m. Koordinater er afrundet til 0,5 m. Vejkryds bevares, så veje altid mødes.
+- Forenkling: veje 0,8 m, kyst 2,5 m, søer 3 m, kommunegrænser 3 m, skov 4 m og bebyggelse 6 m. Miniaturekort: 130 m, og fælles kommunegrænser forenkles samlet. Øer under 0,25 km² er udeladt i miniaturekortet. Koordinater er afrundet til 0,5 m. Vejkryds bevares, så veje altid mødes.
 - Samme vejnavn regnes som to veje, når der er over 150 m imellem.
 
 | Kommune | Vejstykker i kilden | Medtaget | Km i kilden | Km udvalgt | Km i appen |
@@ -60,14 +73,16 @@ Næsten hele forskellen er stier, mark- og skovveje og adgangsveje uden navn. Fo
 ```
 pip install osmium shapely pyproj numpy
 python3 tools/byg_kortdata.py sti/til/denmark-latest.osm.pbf
+npm pack world-atlas && tar xzf world-atlas-*.tgz
+python3 tools/byg_minidata.py sti/til/denmark-latest.osm.pbf package/countries-10m.json
 node tools/lav_eksempler.js
-node tests/test.js
+node tests/test.js && MINI=1 node tests/test.js && node tests/test-fase2.js
 ```
 Hent filen fra https://download.geofabrik.de/europe/denmark.html (ca. 480 MB). Scriptet skriver de nye data direkte ind i HTML-filen. Rådata skal ikke i git. Uden filnavn henter scriptet selv filen.
 
 ## Begrænsninger
 - Kræver en browser fra 2023 eller nyere (`DecompressionStream`). Statiske embed-koder har ikke det krav.
 - Ren SVG kræver et HTML-felt, der tillader SVG. Iframe kræver, at CMS'et tillader `srcdoc`, og den redigerbare også scripts. Det er ikke afprøvet i Sjællandskes CMS.
-- Redigerbar kode fylder 10-150 kB tæt på og op til ca. 800 kB for store områder. Den kan kun flyttes inden for det medsendte udsnit, og de mindste veje kan være udeladt.
+- Redigerbar kode fylder typisk 60-250 kB og op til ca. 900 kB for store områder. Miniaturekortet lægger ca. 75 kB til. Den kan kun flyttes inden for det medsendte udsnit, og de mindste veje kan være udeladt.
 - På en telefon er vejnavnene i et indlejret kort små, fordi hele grafikken skaleres ned.
 - PDF bruger standardskriften Helvetica uden at indlejre den og kan ikke vise emoji.

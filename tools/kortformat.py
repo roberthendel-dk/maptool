@@ -18,7 +18,8 @@ VEJKLASSER = ["motorvej", "motortrafikvej", "primaer", "sekundaer", "tertiaer", 
               "navngiven privat vej/gade", "navngiven markvej", "navngiven sti", "jernbane", "vandloeb",
               "motorvejsrampe", "rampe", "kommunegraense"]
 FLADEKLASSER = ["land", "skov", "by", "soe", "kommune"]
-DATA_RE = re.compile(r'(<script id="kortdata" type="text/plain">)(.*?)(</script>)', re.S)
+felt = lambda navn: re.compile(r'(<script id="' + navn + r'" type="text/plain">)(.*?)(</script>)', re.S)
+DATA_RE, MINI_RE = felt("kortdata"), felt("minidata")
 
 
 def zz(n): return n * 2 if n >= 0 else -n * 2 - 1

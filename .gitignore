@@ -2,3 +2,5 @@ tools/raadata/
 __pycache__/
 node_modules/
 *.osm.pbf
+package/
+world-atlas-*.tgz

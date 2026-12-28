@@ -1,7 +1,7 @@
 // Test af fase 1 i en rigtig browser.  Kør: npm i playwright && node tests/test.js [mappe til skærmbilleder]
 const path=require('path'),fs=require('fs');let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
 const {chromium}=pw,UD=process.argv[2]||path.join(require('os').tmpdir(),'kortvaerk-test'),APP='file://'+path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html');
-fs.mkdirSync(UD,{recursive:true});let ok=0,fejl=[];const t=(n,v,x='')=>{v?ok++:fejl.push(n);console.log((v?'  ok   ':'  FEJL ')+n+(x!==''?'  ['+x+']':''))},f=n=>path.join(UD,n);
+fs.mkdirSync(UD,{recursive:true});const MINI=!!process.env.MINI;let ok=0,fejl=[];const t=(n,v,x='')=>{v?ok++:fejl.push(n);console.log((v?'  ok   ':'  FEJL ')+n+(x!==''?'  ['+x+']':''))},f=n=>path.join(UD,n);
 // Uafhængige koordinater: fredede bygninger (en.wikipedia.org, Listed buildings in ... Municipality). Punktet er bygningen, ikke vejen.
 const STEDER={Slagelse:[['Rosengade',55.4036056,11.35389],['Algade',55.3281861,11.1398111],['Algade',55.253883,11.292839],['Havnevej',55.2540889,11.2921361]],
 'Sorø':[['Storgade',55.433419,11.556564],['Alstedvej',55.404428,11.664639],['Alstedvej',55.404650,11.665881]],
@@ -20,7 +20,7 @@ console.log('\nStart');let t0=Date.now(),p=await ny();await klar(p);t('indlæses
 let s0=await S(p);t('starter uden fremhævning, markør og tekster',!s0.road&&!s0.m&&!s0.title&&!s0.legend&&!s0.tag&&!s0.note);
 let kode=fs.readFileSync(path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html'),'utf8').replace(/(id="kortdata"[^>]*>)[^<]*/,'$1');
 t('alt fiktivt er fjernet',!/fiktiv|fjordby|demo|brogade lukker|landscape|minor=/i.test(kode));t('ingen eksterne adresser i koden',!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(kode));
-await p.screenshot({path:f('start.png')});
+await p.screenshot({path:f('start.png')});const tænd=async()=>{if(MINI){await p.check('[data-m=on]');await p.waitForTimeout(520)}};let ren0=s0;await tænd();s0=await S(p);
 
 console.log('\n1 Præcision');
 let proj=await p.evaluate(()=>{let m=0;for(let a=10.9;a<12.7;a+=.17)for(let b=54.8;b<55.6;b+=.07){let q=PROJ.frem(PROJ.tilbage(PROJ.frem([a,b]))),r=PROJ.frem([a,b]);m=Math.max(m,Math.hypot(q[0]-r[0],q[1]-r[1]))}return[m,PROJ.frem([11,55.4]),PROJ.frem([12.5,54.95])]});
@@ -67,7 +67,7 @@ let ms=await p.evaluate(()=>{let a=[];for(let u of[86,40,20,12,8,5,3,1.5,.7]){se
 let fps=await p.evaluate(async()=>{setV(...PROJ.frem([11.76,55.23]),20);show();let v={...V},t=performance.now(),n=0,max=0,l=t;for(let i=0;i<60;i++){setV(v.x+i*150,v.y+i*60,v.u);glid();await new Promise(requestAnimationFrame);let q=performance.now();max=Math.max(max,q-l);l=q;n++}return[Math.round(n*1000/(performance.now()-t)),Math.round(max)]});t('panorering er flydende',fps[0]>25,fps[0]+' billeder/s, længste '+fps[1]+' ms');
 
 console.log('\n5-8 Eksport');
-await p.click('#reset');t('nulstil',JSON.stringify(await S(p))===JSON.stringify(s0));
+await p.click('#reset');t('nulstil',JSON.stringify(await S(p))===JSON.stringify(ren0));await tænd();
 await vaelg(p,'Algade Vordingborg');await p.fill('[data-s=title]','Øvelse: Algade <er> "lukket"');await p.fill('[data-s=tag]','Æblegård & Søn');await p.fill('[data-s=note]','Placeringen er omtrentlig');await p.selectOption('[data-s=icon]','Advarsel');await klik(p,500,560);
 la=await p.evaluate(()=>{let l=labs.find(l=>l.x>200&&l.x<1000&&l.y>300);return[l.x,l.y]});await traek(p,la,[la[0]+50,la[1]+60]);
 let foer=await S(p);for(let k of['svg','png','pdf','html','json']){let[d]=await Promise.all([p.waitForEvent('download'),p.click('[data-gem='+k+']')]);await d.saveAs(f('eksport.'+k));let z=fs.statSync(f('eksport.'+k)).size;t('gem '+k,z>400,Math.round(z/1024)+' kB')}
