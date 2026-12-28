@@ -18,7 +18,7 @@ const traek=async(p,a,b)=>{let q=await p.evaluate(v=>{let r=paper.getBoundingCli
 
 console.log('\nStart');let t0=Date.now(),p=await ny();await klar(p);t('indlæses på under 2 s',Date.now()-t0<2000,Date.now()-t0+' ms');
 let s0=await S(p);t('starter uden fremhævning, markør og tekster',!s0.road&&!s0.m&&!s0.title&&!s0.legend&&!s0.tag&&!s0.note);
-let kode=fs.readFileSync(path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html'),'utf8').replace(/(id="kortdata"[^>]*>)[^<]*/,'$1');
+let kode=fs.readFileSync(path.resolve(__dirname,'../Kortvaerk-Sjaellandske.html'),'utf8').replace(/(id="(?:kortdata|minidata|adresser)"[^>]*>)[^<]*/g,'$1');
 t('alt fiktivt er fjernet',!/fiktiv|fjordby|demo|brogade lukker|landscape|minor=/i.test(kode));t('ingen eksterne adresser i koden',!/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(kode));
 await p.screenshot({path:f('start.png')});const tænd=async()=>{if(MINI){await p.check('[data-m=on]');await p.waitForTimeout(520)}};let ren0=s0;await tænd();s0=await S(p);
 
@@ -39,7 +39,7 @@ console.log('\n4 Søgning');
 let hits=async q=>{await p.fill('#find',q);return p.$$eval('#hits li',l=>l.map(x=>x.innerText.replace(/\n/g,' | ')))};
 for(let[q,m]of[['sorø',/^Sorø \| By/],['soro',/^Sorø \| By/],['naestved',/^Næstved \| By/],['Præstø',/^Præstø \| By/],['faergegaardsvej',/^Færgegaardsvej/],['ågade',/^Ågade/],['e47',/^E47/],['rute 22',/^Rute 22/],['Skolevej Præstø',/^Skolevej \| Vej · Præstø/]]){let h=await hits(q);t('søg "'+q+'"',m.test(h[0]),h[0])}
 let h=await hits('Skolevej'),ens=h.filter(x=>x.startsWith('Skolevej |'));t('samme vejnavn vises med hvert sit sted',ens.length>5&&new Set(ens).size===ens.length,ens.length+' x Skolevej');
-t('ukendt navn giver besked',/Ingen by eller vej/.test((await hits('qqqzzz'))[0]));
+t('ukendt navn giver besked',/Ingen by, vej eller adresse/.test((await hits('qqqzzz'))[0]));
 await p.fill('#find','Algade');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');t('valg med tastatur',(await S(p)).road?.n==='Algade');
 
 console.log('\n5 Funktioner');
