@@ -26,7 +26,7 @@ KL = {"motorway": 0, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4, "u
       "path": 9, "footway": 9, "cycleway": 9, "bridleway": 9, "steps": 9,
       "motorway_link": 12, "trunk_link": 13, "primary_link": 13, "secondary_link": 13, "tertiary_link": 13}
 SMAA = {"driveway", "parking_aisle", "drive-through", "emergency_access", "parking", "slipway"}
-STEDTYPER = {"city": 0, "town": 1, "village": 2, "hamlet": 3, "suburb": 4, "island": 5, "vand": 6}
+STEDTYPER = {"city": 0, "town": 1, "village": 2, "hamlet": 3, "suburb": 4, "island": 5, "vand": 6, "station": 7}
 
 frem = pyproj.Transformer.from_crs(4326, kf.PROJ, always_xy=True).transform
 transform = lambda f, g: shapely.transform(g, lambda c: np.column_stack(f(c[:, 0], c[:, 1])))
@@ -34,13 +34,15 @@ log = lambda *a: print(*a, flush=True)
 
 
 def laes(pbf):
-    veje, kyst, steder, flader, kommuner = [], [], [], collections.defaultdict(list), {}
+    veje, kyst, steder, flader, kommuner, stationer = [], [], [], collections.defaultdict(list), {}, []
     wkb = osmium.geom.WKBFactory()
     fp = osmium.FileProcessor(pbf).with_areas(osmium.filter.KeyFilter("natural", "landuse", "admin_level", "place")) \
         .with_filter(osmium.filter.KeyFilter("highway", "natural", "landuse", "railway", "waterway", "place", "admin_level"))
     for o in fp:
         t = o.tags
         if o.is_node():
+            if t.get("railway") in ("station", "halt") and "name" in t and t.get("station") not in ("subway", "light_rail") and o.location.valid():
+                stationer.append((t["name"], t["railway"] == "station", frem(o.location.lon, o.location.lat)))
             if GEO[0] < o.location.lon < GEO[2] and GEO[1] < o.location.lat < GEO[3] and "name" in t:
                 k = t.get("place") or ("vand" if t.get("natural") in ("bay", "strait") else None)
                 if k in STEDTYPER: steder.append((k, t["name"], t.get("population"), frem(o.location.lon, o.location.lat), 0))
@@ -71,7 +73,7 @@ def laes(pbf):
             if k: flader[k].append(g)
             if k == "soe" and "name" in t and g.area > 2e5: steder.append(("vand", t["name"], None, g.representative_point().coords[0], g.area))
             if navn: steder.append((pl if pl in STEDTYPER else "vand", t["name"], t.get("population"), g.representative_point().coords[0], g.area))
-    return veje, kyst, steder, flader, kommuner
+    return veje, kyst, steder, flader, kommuner, stationer
 
 
 def land_af_kyst(kyst, ramme):
@@ -108,7 +110,7 @@ def main():
     if not pbf.exists():
         log("Henter", KILDE); pbf.parent.mkdir(exist_ok=True); urllib.request.urlretrieve(KILDE, pbf)
     dato = osmium.io.Reader(str(pbf)).header().get("osmosis_replication_timestamp")[:10]
-    veje, kyst, steder, flader, kommuner = laes(str(pbf))
+    veje, kyst, steder, flader, kommuner, stationer = laes(str(pbf))
     if set(kommuner) != set(KOMMUNER): sys.exit("Mangler kommunegrænser for: " + str(set(KOMMUNER) - set(kommuner)))
     log("Læst:", len(veje), "linjer,", len(kyst), "kystlinjer", {k: len(v) for k, v in flader.items()})
     kpoly = [kommuner[k] for k in KODER]; alle = shapely.unary_union(kpoly)
@@ -241,6 +243,13 @@ def main():
         except ValueError: n = 0
         rang = int(math.log2(max(1, areal / 1e4))) if k in ("island", "vand") else int(math.log2(n) * 2) if n else 0
         st.append((navn, STEDTYPER[k], rang, kommune(P_), P_))
+    # Stationer på jernbaner i almindelig drift. Metro, letbane, S-tog alene og veteranbaner er ikke med. Lægges sidst, så andre numre ikke rykker
+    spor = shapely.STRtree([LineString([frem(x, y) for _, x, y in n]) for kl, t, n in veje if kl == 10 and t.get("railway") == "rail" and t.get("usage") in ("main", "branch")])
+    fundet = {}
+    for navn, stor, pkt in sorted(stationer, key=lambda q: not q[1]):
+        P_ = Point(pkt)
+        if P_.within(ramme) and len(spor.query(P_, "dwithin", 60)) and not any(P_.distance(x) < 2000 for x in fundet.get(navn, [])):
+            fundet.setdefault(navn, []).append(P_); st.append((navn, STEDTYPER["station"], 0, kommune(P_), P_))
     log("Steder", collections.Counter(s[1] for s in st))
     beb = [(i, s) for i, s in enumerate(st) if s[1] < 5]; radius = {0: 2500, 1: 1800, 2: 500, 3: 100, 4: 400}
     btr = np.array([[s[4].x, s[4].y, radius[s[1]]] for _, s in beb]); bix = [i for i, _ in beb]; bkom = np.array([s[3] for _, s in beb])

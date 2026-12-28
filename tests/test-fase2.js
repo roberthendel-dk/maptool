@@ -48,7 +48,7 @@ await saet(p,{omr:'sjael',mark:'rekt',view:pkt['Næstved'],u:40});let re=await p
 console.log('\nTræk og klik');await p.click('#mininulstil');await saet(p,{m:pkt['Næstved'],view:pkt['Næstved']});let s1=await S(p);
 let R=await p.evaluate(()=>miniRude);let c=[R.x+R.w/2,R.y+R.h/2],[q]=await sk(p,[c]);await p.mouse.click(...q);t('klik flytter hverken markør eller kort',JSON.stringify(await S(p))===JSON.stringify(s1));
 await p.mouse.move(...q);await p.mouse.wheel(0,-300);await p.waitForTimeout(600);t('musehjul over miniaturekortet zoomer ikke hovedkortet',(await S(p)).view.u===s1.view.u);
-await p.click('#trace');await p.mouse.click(...q);t('klik under tegning tilføjer ikke punkter',(await S(p)).points.length===0);await p.click('#trace');s1=await S(p);
+await p.click('#trace');[q]=await sk(p,[c]);t('testen rammer miniaturekortet',await p.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('[data-k=mini]'),q));await p.mouse.click(...q);t('klik under tegning tilføjer ikke punkter',(await S(p)).points.length===0);await p.click('#trace');s1=await S(p);
 await traek(p,c,[c[0]-400,c[1]+300]);let s2=await S(p);t('træk skifter til Fri placering og flytter kun miniaturekortet',s2.mini.plads==='fri'&&s2.m+''===s1.m+''&&s2.view.c+''===s1.view.c+'',s2.mini.pos.join());await p.click('#undo');t('ét træk er ét trin i Fortryd',JSON.stringify(await S(p))===JSON.stringify(s1));await p.click('#redo');
 let R2=await p.evaluate(()=>miniRude);await traek(p,[R2.x+40,R2.y+40],[1500,1300]);t('holdes inden for kortet',await p.evaluate(()=>miniRude.x+miniRude.w<=W&&miniRude.y+miniRude.h<=H));
 await p.click('#mininulstil');let sn=(await S(p)).mini;t('nulstil',sn.on&&sn.plads==='oh'&&sn.omr==='sjael');
