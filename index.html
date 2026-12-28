@@ -166,7 +166,7 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.1',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.2',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
 const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],labels:[],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
@@ -324,7 +324,7 @@ function dele(edit){
 let y=34,top='';if(s.title){top+=txt(34,y+48,s.title,59,750);y+=76}if(s.legend){top+=txt(36,y+31,s.legend,31,400,'#363330');y+=53}topY=y;
 let b=topY+H,bund='';if(s.note){bund+=txt(35,b+44,s.note,28,500,'#363330');b+=42}
 /* Lille skrift på computer. På små skærme skaleres hele grafikken ned, og så skal kilden have større skrift for at kunne læses */
-bund+='<style>@media(max-width:800px){.kv-kilde{font-size:22px}.kv-kredit{font-size:26px}}@media(max-width:480px){.kv-kilde{font-size:28px}.kv-kredit{font-size:34px}}</style>'+txt(35,b+34,KILDE,13,400,'#5f5852','class="kv-kilde"')+(s.kredit.trim()?txt(1374,b+34,s.kredit.trim(),18,400,'#5f5852','text-anchor="end" class="kv-kredit"',600):'');
+bund+='<style>@media(max-width:800px){.kv-kilde{font-size:22px}.kv-kredit{font-size:24px}}@media(max-width:480px){.kv-kilde{font-size:28px}.kv-kredit{font-size:31px}}</style>'+txt(35,b+34,KILDE,13,400,'#5f5852','class="kv-kilde"')+(s.kredit.trim()?txt(1374,b+34,s.kredit.trim(),16,400,'#5f5852','text-anchor="end" class="kv-kredit"',600):'');
 let m=edit?M:0,c=edit?[-W*m,-H*m,W*(1+m),H*(1+m)]:[0,0,W,H];
 return{top,geo:geo(c),mini:mini(edit),over:over(edit),bund,h:b+50}}
 const alt=()=>['Kort',s.title,s.legend,...synlige().map(k=>(k.icon==='Tegn'&&k.tag?k.tegn+': ':'')+k.tag),s.note,KILDE].filter(Boolean).join('. ');
