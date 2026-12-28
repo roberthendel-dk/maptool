@@ -1,0 +1,79 @@
+{
+ "osm_dato": "2026-12-27",
+ "bygget": "2026-12-28",
+ "kortdata_mb": 1.38,
+ "kommuner": {
+  "Slagelse": {
+   "foer_antal": 20525,
+   "foer_km": 3196.7,
+   "efter_antal": 5127,
+   "efter_km": 1605.6,
+   "pakket_km": 1605.5,
+   "udeladt_km": {
+    "stier uden navn": 629.1,
+    "indkørsler, parkering og adgangsveje uden navn": 509.2,
+    "mark- og skovveje uden navn": 289.4,
+    "navngivne indkørsler og parkering": 159.5,
+    "fortove og stier langs vej med samme navn": 3.8,
+    "private veje uden navn": 0.1
+   }
+  },
+  "Sorø": {
+   "foer_antal": 8863,
+   "foer_km": 1469.1,
+   "efter_antal": 2112,
+   "efter_km": 768.3,
+   "pakket_km": 768.3,
+   "udeladt_km": {
+    "indkørsler, parkering og adgangsveje uden navn": 226.5,
+    "stier uden navn": 206.5,
+    "mark- og skovveje uden navn": 185.4,
+    "navngivne indkørsler og parkering": 82.2,
+    "fortove og stier langs vej med samme navn": 0.1
+   }
+  },
+  "Næstved": {
+   "foer_antal": 20331,
+   "foer_km": 3365.0,
+   "efter_antal": 5247,
+   "efter_km": 1730.4,
+   "pakket_km": 1730.3,
+   "udeladt_km": {
+    "stier uden navn": 690.3,
+    "indkørsler, parkering og adgangsveje uden navn": 458.8,
+    "mark- og skovveje uden navn": 343.6,
+    "navngivne indkørsler og parkering": 141.0,
+    "fortove og stier langs vej med samme navn": 0.8
+   }
+  },
+  "Faxe": {
+   "foer_antal": 10813,
+   "foer_km": 1857.2,
+   "efter_antal": 2455,
+   "efter_km": 960.4,
+   "pakket_km": 960.3,
+   "udeladt_km": {
+    "stier uden navn": 288.5,
+    "mark- og skovveje uden navn": 275.5,
+    "indkørsler, parkering og adgangsveje uden navn": 269.8,
+    "navngivne indkørsler og parkering": 62.7,
+    "fortove og stier langs vej med samme navn": 0.1,
+    "private veje uden navn": 0.1
+   }
+  },
+  "Vordingborg": {
+   "foer_antal": 18454,
+   "foer_km": 3092.7,
+   "efter_antal": 4293,
+   "efter_km": 1460.7,
+   "pakket_km": 1460.7,
+   "udeladt_km": {
+    "mark- og skovveje uden navn": 577.7,
+    "stier uden navn": 569.2,
+    "indkørsler, parkering og adgangsveje uden navn": 332.3,
+    "navngivne indkørsler og parkering": 152.0,
+    "fortove og stier langs vej med samme navn": 0.8
+   }
+  }
+ }
+}
