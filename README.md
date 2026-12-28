@@ -10,6 +10,12 @@ Webapp til kortgrafik for journalister. Hele appen er én fil, `Kortvaerk-Sjaell
 
 Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kortet i fokus: piletaster, + og −, og Enter for en markør i midten.
 
+## Adresser og koordinater
+- **Husnumre:** Skriv fx "Algade 12 Vordingborg". Valget sætter markøren på adressen. Findes nummeret ikke, siger appen det og gætter ikke.
+- **Google Maps:** Højreklik på stedet, klik på koordinaterne for at kopiere dem, og indsæt dem i søgefeltet. Et helt Google Maps-link virker også. Korte links (`maps.app.goo.gl`) kan ikke læses uden internet.
+- Der er 147.325 adresser fra OpenStreetMap. Helt nye adresser kan mangle, til kortdata opdateres.
+- I den redigerbare iframe følger husnumre kun med, når udsnittet har højst 8.000 adresser.
+
 ## Miniaturekort
 Slå "Vis miniaturekort" til for at vise et lille oversigtskort oven på hovedkortet. Vælg udsnit, placering, størrelse og markør, eller træk det på plads. Markøren følger hændelsesmarkøren, eller midten af hovedkortet, hvis der ingen markør er. "Vis mobiludgave" viser grafikken, som den ser ud på en telefon.
 
@@ -30,14 +36,16 @@ Udsnittene er lister over kommuner ét sted i koden (`SYDVEST`, `SYDSJ`, `REGSJ`
 | `Sjaellandske.svg` | Samme eksempel som SVG |
 | `tools/byg_kortdata.py` | Udvælger, forenkler og pakker kortdata |
 | `tools/byg_minidata.py` | Bygger konturerne til miniaturekortet |
+| `tools/byg_adresser.py` | Pakker husnumre, køres efter `byg_kortdata.py` |
 | `tools/kortformat.py` | Beskriver kortformatet og pakker det ud som GeoJSON |
 | `tools/tjek_praecision.py`, `tools/daekning.json` | Præcisionstest og dækningsrapport |
-| `tests/test.js`, `tests/test-fase2.js` | Browsertest af hovedkort og miniaturekort |
+| `tests/test.js`, `tests/test-fase2.js`, `tests/test-soegning.js` | Browsertest af hovedkort, miniaturekort og søgning |
 
 ## Datakilder og licens
 | Data | Kilde | Version | Licens |
 |---|---|---|---|
 | Veje, navne, numre, jernbaner, skov, søer, bebyggelse, kyst, steder og kommunegrænser | OpenStreetMap via Geofabrik, `denmark-261227.osm.pbf` | Data fra 27.12.2026, hentet 28.12.2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Adresser | OpenStreetMap, samme fil | 27.12.2026 | ODbL 1.0 |
 | Danmark i miniaturekortet (98 kommuner) | OpenStreetMap, samme fil | 27.12.2026 | ODbL 1.0 |
 | Nabolande i miniaturekortet | Natural Earth 1:10 mio. 4.1.0, npm-pakken `world-atlas` 2.0.2 | Hentet 28.12.2026 | Public domain, ingen krav om kilde |
 
@@ -74,16 +82,17 @@ Næsten hele forskellen er stier, mark- og skovveje og adgangsveje uden navn. Fo
 ```
 pip install osmium shapely pyproj numpy
 python3 tools/byg_kortdata.py sti/til/denmark-latest.osm.pbf
+python3 tools/byg_adresser.py sti/til/denmark-latest.osm.pbf
 npm pack world-atlas && tar xzf world-atlas-*.tgz
 python3 tools/byg_minidata.py sti/til/denmark-latest.osm.pbf package/countries-10m.json
 node tools/lav_eksempler.js
-node tests/test.js && MINI=1 node tests/test.js && node tests/test-fase2.js
+node tests/test.js && MINI=1 node tests/test.js && node tests/test-fase2.js && node tests/test-soegning.js
 ```
 Hent filen fra https://download.geofabrik.de/europe/denmark.html (ca. 480 MB). Scriptet skriver de nye data direkte ind i HTML-filen. Rådata skal ikke i git. Uden filnavn henter scriptet selv filen.
 
 ## Begrænsninger
 - Kræver en browser fra 2023 eller nyere (`DecompressionStream`). Statiske embed-koder har ikke det krav.
 - Ren SVG kræver et HTML-felt, der tillader SVG. Iframe kræver, at CMS'et tillader `srcdoc`, og den redigerbare også scripts. Det er ikke afprøvet i Sjællandskes CMS.
-- Redigerbar kode fylder typisk 60-250 kB og op til ca. 900 kB for store områder. Miniaturekortet lægger ca. 75 kB til. Den kan kun flyttes inden for det medsendte udsnit, og de mindste veje kan være udeladt.
+- Redigerbar kode fylder typisk 60-300 kB og op til ca. 900 kB for store områder. Miniaturekortet lægger ca. 75 kB til. Den kan kun flyttes inden for det medsendte udsnit, og de mindste veje kan være udeladt.
 - På en telefon er vejnavnene i et indlejret kort små, fordi hele grafikken skaleres ned.
 - PDF bruger standardskriften Helvetica uden at indlejre den og kan ikke vise emoji.
