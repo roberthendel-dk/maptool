@@ -11,7 +11,7 @@ Webapp til kortgrafik for journalister. Hele appen er én fil, `index.html`, som
 ## Sådan bruges den
 1. Søg efter en vej, et vejnummer eller en by, eller zoom og træk i kortet.
 2. Vælg "Klik på vej" eller "Tegn strækning" for at fremhæve. Et almindeligt klik på kortet placerer markøren.
-3. Skriv overskrift, forklaring og markørtekst. Tekstboks, markør og vejnavne kan trækkes.
+3. Skriv overskrift, forklaring og markørtekst. Tekstboks og markør kan trækkes. Vejnavne placeres automatisk.
 4. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
 
 Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kortet i fokus: piletaster, + og −, og Enter for en markør i midten.
@@ -23,7 +23,10 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 - I den redigerbare iframe følger husnumre kun med, når udsnittet har højst 8.000 adresser.
 
 ## Vej og flere markører på samme tid
-Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Symbolerne er tegnet til Kort-værksted. Tekstboksen kan være sort eller have markørens farve, og skriften kan være hvid eller sort.
+Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Symbolerne er tegnet til Kort-værksted. Tekstboksen har markørens farve eller er sort. Skrift og symbol kan hver for sig være sorte eller hvide.
+
+## Kortstil
+"Standard" er det detaljerede kort. "Enkel" har næsten hvid bund, tynde grå veje og færre navne og viser ikke skov, bebyggelse eller vejnumre, så markeringen træder tydeligst frem. Farverne til den enkle stil står i `REN` i `index.html`.
 
 ## Pulserende markør
 Sæt flueben ved "Pulserende markør" for at få en ring til at brede sig ud fra den valgte markør. Tempoet kan være roligt (3 sekunder), normalt (2) eller hurtigt (1,2) og gælder alle pulserende markører på kortet. Animationen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser markøren uden ring. Den står stille hos læsere, der har slået animationer fra, og i CMS'er, der fjerner `<style>`.
