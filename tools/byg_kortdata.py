@@ -18,7 +18,8 @@ KILDE = "https://download.geofabrik.de/europe/denmark-latest.osm.pbf"
 KOMMUNER = {"330": "Slagelse", "340": "Sorø", "370": "Næstved", "320": "Faxe", "390": "Vordingborg"}
 KODER = list(KOMMUNER)
 GEO = (10.4, 54.5, 13.1, 55.9)          # grov forfiltrering i grader
-BRAEMME, KANT = 5000, 6500              # meter
+BRAEMME, KANT, KANT_NORD = 5000, 6500, 14500   # meter. Mod nord er kanten større, så København H kommer med
+STATIONSNAVNE = {"Københavns Hovedbanegård": "København H"}
 TOL = {"vej": 0.8, "kyst": 2.5, "skov": 4, "soe": 3, "by": 6, "graense": 3}
 ENHED = 0.5                             # meter pr. koordinatenhed
 KL = {"motorway": 0, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4, "unclassified": 5, "road": 5,
@@ -42,7 +43,7 @@ def laes(pbf):
         t = o.tags
         if o.is_node():
             if t.get("railway") in ("station", "halt") and "name" in t and t.get("station") not in ("subway", "light_rail") and o.location.valid():
-                stationer.append((t["name"], t["railway"] == "station", frem(o.location.lon, o.location.lat)))
+                stationer.append((STATIONSNAVNE.get(t["name"], t["name"]), t["railway"] == "station", frem(o.location.lon, o.location.lat)))
             if GEO[0] < o.location.lon < GEO[2] and GEO[1] < o.location.lat < GEO[3] and "name" in t:
                 k = t.get("place") or ("vand" if t.get("natural") in ("bay", "strait") else None)
                 if k in STEDTYPER: steder.append((k, t["name"], t.get("population"), frem(o.location.lon, o.location.lat), 0))
@@ -114,7 +115,7 @@ def main():
     if set(kommuner) != set(KOMMUNER): sys.exit("Mangler kommunegrænser for: " + str(set(KOMMUNER) - set(kommuner)))
     log("Læst:", len(veje), "linjer,", len(kyst), "kystlinjer", {k: len(v) for k, v in flader.items()})
     kpoly = [kommuner[k] for k in KODER]; alle = shapely.unary_union(kpoly)
-    b = alle.bounds; ramme = box(*(math.floor(b[i] / 100) * 100 + (-KANT if i < 2 else KANT) for i in range(4)))
+    b = alle.bounds; ramme = box(*(math.floor(b[i] / 100) * 100 + (-KANT if i < 2 else KANT if i == 2 else KANT_NORD) for i in range(4)))
     o = (ramme.bounds[0], ramme.bounds[1]); B, H = ramme.bounds[2] - o[0], ramme.bounds[3] - o[1]
     baelte = alle.simplify(50).buffer(BRAEMME).intersection(ramme)
     for g in (baelte, ramme): shapely.prepare(g)
@@ -178,6 +179,7 @@ def main():
         if kl == 11 and not l.intersects(baelte): continue
         nr = t.get("ref", "") if kl in (0, 1, 2, 3, 4, 12, 13) else ""
         nr = ";".join(sorted({x.strip().replace("E ", "E") for x in nr.split(";") if x.strip()}))
+        if kl == 10 and t.get("railway") == "light_rail": nr = "S-bane"     # S-tog og letbane: tegnes, men bruges ikke til togstrækninger
         rec = (kl, navn, nr, [tuple(p) for p in c], km, l)
         if kl in (7, 8, 9):
             if not navn: drop({7: "indkørsler, parkering og adgangsveje uden navn", 8: "mark- og skovveje uden navn", 9: "stier uden navn"}[kl]); continue
