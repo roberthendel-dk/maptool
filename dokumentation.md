@@ -11,7 +11,7 @@ Webapp til kortgrafik for journalister. Hele appen er én fil, `index.html`, som
 ## Sådan bruges den
 1. Søg efter en vej, et vejnummer eller en by, eller zoom og træk i kortet.
 2. Vælg "Klik på vej" eller "Tegn strækning" for at fremhæve. Et almindeligt klik på kortet placerer markøren.
-3. Skriv overskrift, forklaring og markørtekst. Tekstboks, markør og vejnavne kan trækkes.
+3. Skriv overskrift, forklaring og markørtekst. Tekstboks og markør kan trækkes. Vejnavne placeres automatisk.
 4. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
 
 Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kortet i fokus: piletaster, + og −, og Enter for en markør i midten.
