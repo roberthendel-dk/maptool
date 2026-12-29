@@ -14,7 +14,7 @@
 <label>Overskrift<input data-s="title" maxlength="64" placeholder="Fx: Vejen lukker i weekenden"></label>
 <label>Forklaring<input data-s="legend" maxlength="95" placeholder="Fx: Den markerede strækning er spærret"></label>
 <label><span id="mtekst">Tekst ved markør</span><input data-s="tag" maxlength="50" placeholder="Fx: Her skete ulykken"></label>
-<label><span id="msymbol">Symbol</span><select data-s="icon"><optgroup label="Enkle"><option>Punkt</option><option value="Tegn">Tal eller bogstav</option><option>Advarsel</option><option>Ingen</option></optgroup><optgroup label="112 og politi"><option>Brand</option><option>Politi</option><option>Ambulance</option><option>Ulykke</option></optgroup><optgroup label="Trafik"><option>Bil</option><option>Cykel</option><option>Bus</option><option>Tog</option><option>Vejarbejde</option><option>Spærret vej</option></optgroup><optgroup label="By og lokalstof"><option>Bygning</option><option>Arrangement</option><option>Natur</option><option>Vand</option></optgroup></select></label>
+<label><span id="msymbol">Symbol</span><select data-s="icon"><optgroup label="Enkle"><option>Punkt</option><option value="Tegn">Tal eller bogstav</option><option>Advarsel</option><option>Ingen</option></optgroup><optgroup label="112 og politi"><option>Brand</option><option>Politi</option><option>Ambulance</option><option>Ulykke</option></optgroup><optgroup label="Trafik"><option>Bil</option><option>Cykel</option><option>Bus</option><option>Tog</option><option>Vejarbejde</option><option>Spærret vej</option></optgroup><optgroup label="By og lokalstof"><option>Bygning</option><option>Arrangement</option></optgroup><optgroup label="Natur og vejr"><option>Natur</option><option>Vand</option><option>Strand</option><option>Blæst og storm</option></optgroup></select></label>
 <label id="tegnfelt" hidden><span id="mtegn">Tal eller bogstav i markøren</span><input data-s="tegn" maxlength="2" autocomplete="off" placeholder="Fx 1 eller A"></label>
 <label id="pulsfelt"><input data-s="puls" type="checkbox"> <span id="mpuls">Pulserende markør</span></label>
 <label id="tempofelt" hidden>Pulsens tempo<select data-s="tempo"><option value="rolig">Rolig</option><option value="normal">Normal</option><option value="hurtig">Hurtig</option></select></label>
@@ -174,7 +174,7 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.10',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.11',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
 const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'enkel',baner:[],boks:'farve',skrift:'sort',ikon:'sort',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
@@ -365,6 +365,8 @@ Vejarbejde:'M-3-15H3L10 12H-10ZM-15 12H15M-5.5-4H5.5M-7.8 4H7.8',
 Bygning:'M-11 15V-15H11V15ZM-5-8H-4M4-8H5M-5-1H-4M4-1H5M-3 15V7H3V15',
 Arrangement:'M-14-11H14V14H-14ZM-14-3H14M-7-15V-9M7-15V-9M-7 5H-6M0 5H1M7 5H8',
 Natur:'M0 16V7M0-16L-10-3H-6L-13 7H13L6-3H10Z',
+'Blæst og storm':'M-15-5H-3C3-5 3-14-3-14-5-14-6-13-7-11M-15 1H9C16 1 16-9 9-9 7-9 6-8 5-6M-15 7H3C9 7 9 15 3 15 1 15 0 14-1 12',
+Strand:'M-14-1C-13-10-7-15 0-15S13-10 14-1ZM0-15V8M-15 12C-10 8-5 8 0 12S10 16 15 12',
 Vand:'M-15-8C-10-13-5-13 0-8S10-3 15-8M-15 1C-10-4-5-4 0 1S10 6 15 1M-15 10C-10 5-5 5 0 10S10 15 15 10'};
 const erIkon=k=>k==='Ingen'||k==='Tegn'||Object.hasOwn(IKON,k);
 /* Næste ledige tal, eller næste bogstav, hvis der bruges bogstaver */
