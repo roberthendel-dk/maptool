@@ -8,6 +8,7 @@ const STEDER={Slagelse:[['Rosengade',55.4036056,11.35389],['Algade',55.3281861,1
 'Næstved':[['Møllegade',55.2308778,11.7545028],['Kompagnistræde',55.2291472,11.7578944],['Riddergade',55.2292389,11.7599028],['Brogade',55.2309528,11.7549944]],
 Faxe:[['Nørregade',55.2608167,12.1177972],['Blåbækvej',55.237811,12.116744],['Kildevej',55.305781,12.209253]],
 Vordingborg:[['Grønnegade',55.1233417,12.0425472],['Adelgade',55.1224667,12.0433083],['Storegade',54.9848861,12.2849528],['Storegade',54.9827278,12.2833111]]};
+const symbol=async(p,k)=>{if(!await p.isVisible('#ikonvalg'))await p.click('#ikonaabn');await p.click('#ikonvalg label:has(input[value="'+k+'"])')};
 (async()=>{
 const b=await chromium.launch(),net=[],js=[];
 const ny=async(o={},url=APP)=>{let c=await b.newContext({viewport:{width:1280,height:1000},acceptDownloads:true,offline:true,...o}),p=await c.newPage();p.on('pageerror',e=>js.push(e.message));p.on('console',m=>m.type()==='error'&&js.push(m.text()));p.on('request',r=>/^(file|blob|data|about):/.test(r.url())||net.push(r.url()));await p.goto(url);return p};
@@ -57,7 +58,7 @@ const navnPos=()=>p.evaluate(()=>{let R=paper.getBoundingClientRect(),k=R.width/
 let nv=await navnPos();await traek(p,nv,[nv[0]+70,nv[1]+50]);let s4=await S(p);t('vejnavne kan ikke flyttes: træk i et navn flytter kortet',s4.view.c+''!==s3.view.c+''&&JSON.stringify({...s4,view:0})===JSON.stringify({...s3,view:0}),nv[2]);t('vejnavne ser ikke flytbare ud',await p.evaluate(()=>![...paper.querySelectorAll('[data-l=over] text')].some(e=>e.hasAttribute('cursor')||e.hasAttribute('data-k'))));
 await p.click('#undo');t('fortryd: ét træk er ét trin',JSON.stringify(await S(p))===JSON.stringify(s3));await p.click('#redo');t('gentag',JSON.stringify(await S(p))===JSON.stringify(s4));
 await p.keyboard.press('Control+z');await p.keyboard.press('Control+Shift+z');t('fortryd/gentag med tastatur',JSON.stringify(await S(p))===JSON.stringify(s4));
-await p.selectOption('[data-s=color]','#0064af');await p.selectOption('[data-s=icon]','Bil');await p.uncheck('[data-s=names]');await p.uncheck('[data-s=borders]');let g5=await p.evaluate(()=>draw());t('farve, symbol, navne og grænser slår igennem',g5.includes('#0064af')&&!g5.includes('stroke-dasharray="26 16"')&&!g5.includes('Voldgade'));
+await p.selectOption('[data-s=color]','#0064af');await symbol(p,'Bil');await p.uncheck('[data-s=names]');await p.uncheck('[data-s=borders]');let g5=await p.evaluate(()=>draw());t('farve, symbol, navne og grænser slår igennem',g5.includes('#0064af')&&!g5.includes('stroke-dasharray="26 16"')&&!g5.includes('Voldgade'));
 await p.check('[data-s=names]');await p.check('[data-s=borders]');
 let ren=Object.keys(await S(p)).sort().join();t('tilstanden forurenes ikke af andre felter',ren===Object.keys(s0).sort().join());
 await p.click('#trace');await klik(p,400,400);await klik(p,600,450);await klik(p,700,600);await p.screenshot({path:f('tegn.png')});await p.click('#fjernpunkt');let s6=await S(p);t('tegn strækning og fjern punkt',s6.road.t==='egen'&&s6.points.length===2);await p.click('#undo');t('fortryd bringer punktet tilbage',(await S(p)).points.length===3);await p.click('#trace');
@@ -70,7 +71,7 @@ let fps=await p.evaluate(async()=>{setV(...PROJ.frem([11.76,55.23]),20);show();l
 
 console.log('\n5-8 Eksport');
 await p.click('#reset');t('nulstil',JSON.stringify(await S(p))===JSON.stringify(ren0));await tænd();
-await vaelg(p,'Algade Vordingborg');await p.fill('[data-s=title]','Øvelse: Algade <er> "lukket"');await p.fill('[data-s=tag]','Æblegård & Søn');await p.fill('[data-s=note]','Placeringen er omtrentlig');await p.selectOption('[data-s=icon]','Advarsel');await klik(p,500,560);
+await vaelg(p,'Algade Vordingborg');await p.fill('[data-s=title]','Øvelse: Algade <er> "lukket"');await p.fill('[data-s=tag]','Æblegård & Søn');await p.fill('[data-s=note]','Placeringen er omtrentlig');await symbol(p,'Advarsel');await klik(p,500,560);
 let foer=await S(p);for(let k of['svg','png','pdf','html','json']){let[d]=await Promise.all([p.waitForEvent('download'),p.click('[data-gem='+k+']')]);await d.saveAs(f('eksport.'+k));let z=fs.statSync(f('eksport.'+k)).size;t('gem '+k,z>400,Math.round(z/1024)+' kB')}
 let svg=fs.readFileSync(f('eksport.svg'),'utf8');t('SVG er gyldig, uden script, id og håndtag',await p.evaluate(x=>!new DOMParser().parseFromString(x,'image/svg+xml').querySelector('parsererror'),svg)&&!/<script|\sid=|data-|cursor/.test(svg));t('SVG har kildeangivelse',svg.includes('© OpenStreetMap-bidragydere'));t('forhåndsvisning og eksport har samme navne',await p.evaluate(x=>{let a=d=>[...d.querySelectorAll('text')].map(e=>e.textContent+e.getAttribute('x')).sort().join();return a(paper)===a(new DOMParser().parseFromString(x,'image/svg+xml'))},svg));
 await p.screenshot({path:f('faerdig.png'),fullPage:true});

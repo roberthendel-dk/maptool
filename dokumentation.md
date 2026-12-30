@@ -23,7 +23,7 @@ Fortryd og Gentag virker også med Ctrl/⌘ + Z og Ctrl/⌘ + Skift + Z. Med kor
 - I den redigerbare iframe følger husnumre kun med, når udsnittet har højst 8.000 adresser.
 
 ## Vej og flere markører på samme tid
-Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Symbolerne er tegnet til Kort-værksted. Tekstboksen har markørens farve eller er sort. Skrift og symbol kan hver for sig være sorte eller hvide.
+Du kan fremhæve én vej og sætte op til 20 markører. Hver ny adresse og hvert nyt koordinat giver en ny markør, og kortet zoomer, så alt er med. "Ny markør" sætter en markør ved næste klik. Vælg en markør i listen eller på kortet for at ændre dens tekst og symbol. Farven er fælles. Vælger du "Tal eller bogstav" som symbol, nummereres nye markører automatisk, og du kan selv rette tegnet. Klik på "Symbol" for at se alle symboler med billede og beskrivelse. Grupperne står i `GRUPPER` i `index.html`. Symbolerne er tegnet til Kort-værksted. Tekstboksen har markørens farve eller er sort. Skrift og symbol kan hver for sig være sorte eller hvide.
 
 ## Skabelon
 Vælg grafikkens opsætning under "Skabelon". Tekster, markører og miniaturekort bliver stående, når du skifter.
