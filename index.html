@@ -15,7 +15,7 @@
 <label>Overskrift<input data-s="title" maxlength="64" placeholder="Fx: Vejen lukker i weekenden"></label>
 <label>Forklaring<input data-s="legend" maxlength="95" placeholder="Fx: Den markerede strækning er spærret"></label>
 <label><span id="mtekst">Tekst ved markør</span><input data-s="tag" maxlength="50" placeholder="Fx: Her skete ulykken"></label>
-<label><span id="msymbol">Symbol</span><select data-s="icon"><optgroup label="Enkle"><option>Punkt</option><option value="Tegn">Tal eller bogstav</option><option>Advarsel</option><option>Ingen</option></optgroup><optgroup label="112 og politi"><option>Brand</option><option>Politi</option><option>Politisirene</option><option>Butikstyveri</option><option>Ambulance</option><option>Ulykke</option></optgroup><optgroup label="Trafik"><option>Bil</option><option>Cykel</option><option>Bus</option><option>Tog</option><option>Vejarbejde</option><option>Spærret vej</option></optgroup><optgroup label="By og lokalstof"><option>Bygning</option><option>Butik</option><option>Arrangement</option></optgroup><optgroup label="Natur og vejr"><option>Natur</option><option>Vand</option><option>Strand</option><option>Blæst og storm</option></optgroup></select></label>
+<label><span id="msymbol">Symbol</span><select data-s="icon"><optgroup label="Enkle"><option>Punkt</option><option value="Tegn">Tal eller bogstav</option><option>Advarsel</option><option>Ingen</option></optgroup><optgroup label="112 og politi"><option>Brand</option><option>Politi</option><option>Politibil</option><option>Politisirene</option><option>Butikstyveri</option><option>Indbrud</option><option>Ambulance</option><option>Ulykke</option></optgroup><optgroup label="Trafik"><option>Bil</option><option>Cykel</option><option>Bus</option><option>Tog</option><option>Vejarbejde</option><option>Spærret vej</option></optgroup><optgroup label="By og lokalstof"><option>Bygning</option><option>Butik</option><option>Arrangement</option></optgroup><optgroup label="Natur og vejr"><option>Natur</option><option>Vand</option><option>Strand</option><option>Blæst og storm</option></optgroup></select></label>
 <label id="tegnfelt" hidden><span id="mtegn">Tal eller bogstav i markøren</span><input data-s="tegn" maxlength="2" autocomplete="off" placeholder="Fx 1 eller A"></label>
 <label id="pulsfelt"><input data-s="puls" type="checkbox"> <span id="mpuls">Pulserende markør</span></label>
 <label id="tempofelt" hidden>Pulsens tempo<select data-s="tempo"><option value="rolig">Rolig</option><option value="normal">Normal</option><option value="hurtig">Hurtig</option></select></label>
@@ -175,7 +175,7 @@ return(q.mobil?'<style>@media(max-width:480px){.kv-mini-skjul{display:none}}</st
 const baandHøjre=()=>!!miniRude&&miniRude.x<320&&miniRude.y+miniRude.h>H-78;
 
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.12',KREDIT='Grafik: Robert Hendel';
+const VERSION='1.13',KREDIT='Grafik: Robert Hendel';
 /* ---------- Tilstand. Alt på kortet gemmes som [længdegrad, breddegrad] ---------- */
 const init=()=>({v:2,title:'',legend:'',tag:'',icon:'Punkt',color:'#f58b1b',names:true,borders:true,note:'',road:null,points:[],m:null,b:[40,-70],view:null,mini:miniInit(),kredit:KREDIT,n:'',tegn:'',puls:false,tempo:'normal',stil:'enkel',skabelon:'klassisk',baner:[],boks:'farve',skrift:'sort',ikon:'sort',andre:[],nr:0});
 let s=/*STATE*/init()/*SLUT*/;
@@ -355,10 +355,12 @@ return '<g'+(baandHøjre()?' transform="translate('+rund(W-68-l)+' 0)"':'')+'>'+
 /* Egne symboler, tegnet i et felt på ca. 32 x 32 enheder */
 const IKON={Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0C-8-4.4-4.4-8 0-8S8-4.4 8 0 4.4 8 0 8-8 4.4-8 0Z',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1',
 Brand:'M0 16C-9 16-13 10-13 4-13-3-7-6-5-16 1-13 4-9 4-4 6-5 7-7 7-9 11-5 13 0 13 4 13 10 9 16 0 16ZM0 16C-4 16-5 13-5 11-5 7-1 6 0 2 3 5 5 7 5 11 5 13 4 16 0 16Z',
-Politi:'M-9 1L-16-5C-13-11-6-14 0-14S13-11 16-5L9 1M-9 1C-4-1 4-1 9 1V7C4 5-4 5-9 7ZM-9 7C-7 14 7 14 9 7M0-9V-6',
+Politi:'M-7-4V-1C-7 8 7 8 7-1V-4M-15 16C-15 10-9 8-5 7M15 16C15 10 9 8 5 7M-5 7L0 12 5 7',
+Politibil:'M-13 11V1L-9-6H9L13 1V11ZM-13 1H13M-8 6H-6M6 6H8M-10 11V15M10 11V15M-15-13L-12-11M15-13L12-11',
+Indbrud:'M-9-6V-1C-9 11 9 11 9-1V-6M-16 16C-16 11-11 9-6 8.5M16 16C16 11 11 9 6 8.5',
 Politisirene:'M-9 9V0C-9-5-5-8 0-8S9-5 9 0V9M-14 9H14V14H-14ZM0-16V-13M-15-9L-12-7M15-9L12-7M0-2V4',
 Butik:'M-11-14H11L15-5H-15ZM-15-5C-15 1-5 1-5-5-5 1 5 1 5-5 5 1 15 1 15-5M-12 1V14H12V1M-4 14V6H4V14',
-Butikstyveri:'M4 3V-5H-14V14H4V11M-10-5V-8C-10-15 0-15 0-8V-5M-6 7H16M11 2L16 7 11 12',
+Butikstyveri:'M-1-6L-4 3 2 7 0 15M-4 3L-8 9-15 9M-1-6L5-1 10-3M-1-6L-7-3',
 Ambulance:'M-5-14H5V-5H14V5H5V14H-5V5H-14V-5H-5Z',
 Ulykke:'M-17 10V4L-14-2H-7L-4 4V10ZM17 10V4L14-2H7L4 4V10ZM0-3V-13M-5-7L-9-13M5-7L9-13',
 Cykel:'M-16 6C-16 2.7-13.3 0-10 0S-4 2.7-4 6-6.7 12-10 12-16 9.3-16 6ZM4 6C4 2.7 6.7 0 10 0S16 2.7 16 6 13.3 12 10 12 4 9.3 4 6ZM-10 6L-5-5H6L10 6M-5-5L0 6 6-5M-8-10H-3M-5-5L-6-10M6-5L4-11H9',
@@ -372,6 +374,10 @@ Natur:'M0 16V7M0-16L-10-3H-6L-13 7H13L6-3H10Z',
 'Blæst og storm':'M-15-5H-3C3-5 3-14-3-14-5-14-6-13-7-11M-15 1H9C16 1 16-9 9-9 7-9 6-8 5-6M-15 7H3C9 7 9 15 3 15 1 15 0 14-1 12',
 Strand:'M-14-1C-13-10-7-15 0-15S13-10 14-1ZM0-15V8M-15 12C-10 8-5 8 0 12S10 16 15 12',
 Vand:'M-15-8C-10-13-5-13 0-8S10-3 15-8M-15 1C-10-4-5-4 0 1S10 6 15 1M-15 10C-10 5-5 5 0 10S10 15 15 10'};
+/* Udfyldte dele af et symbol og eventuelle lyse detaljer i markørens farve */
+const IKONFYLD={Politi:['M-14-13C-9-18 9-18 14-13L9-8V-4.5H-9V-8Z','M0-12.5V-11.5'],Politibil:['M-7-13H7V-8H-7Z'],Indbrud:['M-10-7C-10-19 10-19 10-7ZM-9-4H9V2H2L0 0.5-2 2H-9Z','M-4.5-1H-4M4-1H4.5'],
+Butikstyveri:['M-1-13C-1-15 0.7-16.7 2.7-16.7S6.4-15 6.4-13 4.7-9.3 2.7-9.3-1-11-1-13ZM-17-5H-8L-7 4H-18Z']};
+function ikonTegn(icon,f,c){let d=IKONFYLD[icon],g=' stroke-linecap="round"';return '<path stroke="'+f+'" stroke-width="'+(['Bil','Punkt','Advarsel'].includes(icon)?3.5:d?2.6:3)+'"'+g+' fill="none" d="'+IKON[icon]+'"/>'+(d?'<path stroke="'+f+'" stroke-width="1" fill="'+f+'" d="'+d[0]+'"/>'+(d[1]?'<path stroke="'+c+'" stroke-width="3.2"'+g+' fill="none" d="'+d[1]+'"/>':''):'')}
 const erIkon=k=>k==='Ingen'||k==='Tegn'||Object.hasOwn(IKON,k);
 /* Næste ledige tal, eller næste bogstav, hvis der bruges bogstaver */
 function næsteTegn(){let b=alleM().filter(k=>k.icon==='Tegn'&&k.tegn).map(k=>k.tegn.toUpperCase()),sidst=b.at(-1)||'';if(/^[A-Z]$/.test(sidst))for(let c=65;c<91;c++)if(!b.includes(String.fromCharCode(c)))return String.fromCharCode(c);for(let n=1;n<100;n++)if(!b.includes(n+''))return n+'';return''}
@@ -390,7 +396,7 @@ let ml=markører(),fl=ml.length>1,pl=ml.filter(k=>k.puls);
 /* Ringen er usynlig uden CSS. Den bevæger sig derfor kun, hvor animationer er tilladt, og generer ikke, hvis et CMS fjerner <style> */
 if(pl.length)out+='<style>@keyframes kv-puls{0%{transform:scale(1);opacity:1}80%,100%{transform:scale(3.4);opacity:0}}.kv-puls{animation:kv-puls '+TEMPO[s.tempo]+'s ease-out infinite;transform-origin:0 0}@media(prefers-reduced-motion:reduce){.kv-puls{animation:none}}</style>'+pl.map(k=>'<g transform="translate('+k.a+' '+k.y0+')"><circle class="kv-puls" r="26" fill="'+c+'" fill-opacity=".38" stroke="'+c+'" stroke-width="4" opacity="0"/></g>').join('');
 for(let{a,y0:b,q,i,tag}of ml)if(tag){let e=[a,b,rund(q.x+q.w/2),q.y];if(i===s.nr){bx=q.x;by=q.y;bw=q.w}out+='<g fill="#231f20"><path stroke="'+c+'" stroke-width="4" d="M'+e[0]+' '+e[1]+'L'+e[2]+' '+e[3]+'"/><g'+(edit?' cursor="move" data-k="b'+i+'"':'')+'><rect x="'+rund(q.x)+'" y="'+rund(q.y-28)+'" width="'+rund(q.w)+'" height="56" rx="10"'+(s.boks==='farve'?' fill="'+c+'" stroke="white" stroke-width="3"':'')+'/>'+txt(rund(q.x+22),rund(q.y+10),tag,28,700,s.skrift==='sort'?'#231f20':'white','',q.w-44)+'</g></g>'}
-for(let{a,y0:b,i,icon,tegn}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/>'+(icon==='Tegn'?txt(0,10.5,tegn,30,700,s.ikon==='sort'?'#231f20':'white','text-anchor="middle" stroke="none"',38):'<path stroke="'+(s.ikon==='sort'?'#231f20':'white')+'" stroke-width="'+(['Bil','Punkt','Advarsel'].includes(icon)?3.5:3)+'" stroke-linecap="round" fill="none" d="'+IKON[icon]+'"/>')+'</g>';
+for(let{a,y0:b,i,icon,tegn}of ml)out+='<g fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"'+(edit?' cursor="move" data-k="m'+i+'"':'')+'>'+(edit&&fl&&i===s.nr?'<circle r="34" fill="none" stroke="#231f20" stroke-width="3" stroke-dasharray="7 6"/>':'')+'<circle r="26"/>'+(icon==='Tegn'?txt(0,10.5,tegn,30,700,s.ikon==='sort'?'#231f20':'white','text-anchor="middle" stroke="none"',38):ikonTegn(icon,s.ikon==='sort'?'#231f20':'white',c))+'</g>';
 return out}
 
 /* Bygger hele grafikken. Bruges både til forhåndsvisning (edit) og alle eksporter */
